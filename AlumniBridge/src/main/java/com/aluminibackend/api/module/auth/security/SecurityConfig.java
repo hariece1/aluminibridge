@@ -41,10 +41,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers(
-                                "/api/auth/**",
+                                "/api/auth/register",
+                                "/api/auth/login",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
+
+                        .requestMatchers("/api/auth/me")
+                        .authenticated()
 
                         .requestMatchers("/api/users/**")
                         .hasAnyRole("ADMIN", "HRBP")

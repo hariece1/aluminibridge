@@ -12,6 +12,12 @@ public interface NotificationService {
 
     NotificationResponse createNotification(CreateNotificationRequest request);
 
+    NotificationResponse createSystemNotification(
+            Long userId,
+            String message,
+            NotificationCategory category
+    );
+
     NotificationResponse getNotificationById(Long notificationId);
 
     List<NotificationResponse> getAllNotifications();

@@ -4,6 +4,7 @@ import com.aluminibackend.api.module.user.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -13,8 +14,8 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY =
-            "alumnibridge_super_secret_key_for_jwt_token_generation_2026";
+    @Value("${security.jwt.secret:alumnibridge_dev_secret_key_change_me_2026_minimum_32_chars}")
+    private String secretKey;
 
     private static final long JWT_EXPIRATION =
             1000 * 60 * 60 * 24;
@@ -60,7 +61,7 @@ public class JwtService {
     }
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = SECRET_KEY.getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

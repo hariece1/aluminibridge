@@ -27,13 +27,26 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public NotificationResponse createNotification(CreateNotificationRequest request) {
-        User user = userRepository.findById(request.getUserId())
+        return createSystemNotification(
+                request.getUserId(),
+                request.getMessage(),
+                request.getCategory()
+        );
+    }
+
+    @Override
+    public NotificationResponse createSystemNotification(
+            Long userId,
+            String message,
+            NotificationCategory category
+    ) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Notification notification = Notification.builder()
                 .user(user)
-                .message(request.getMessage())
-                .category(request.getCategory())
+                .message(message)
+                .category(category)
                 .status(NotificationStatus.UNREAD)
                 .build();
 

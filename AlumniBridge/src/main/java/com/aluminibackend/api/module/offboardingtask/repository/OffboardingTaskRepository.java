@@ -17,4 +17,14 @@ public interface OffboardingTaskRepository
 
     List<OffboardingTask> findByStatus(TaskStatus status);
 
+    boolean existsByTaskIdAndAssignedTo_Email(
+            Long taskId,
+            String email
+    );
+
+    boolean existsByOffboardingCase_CaseIdAndAssignedTo_Email(
+            Long caseId,
+            String email
+    );
+
 }

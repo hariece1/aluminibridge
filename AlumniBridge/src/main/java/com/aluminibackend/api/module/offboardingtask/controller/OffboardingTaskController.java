@@ -1,6 +1,7 @@
 package com.aluminibackend.api.module.offboardingtask.controller;
 
 import com.aluminibackend.api.module.offboardingtask.dto.request.CreateOffboardingTaskRequest;
+import com.aluminibackend.api.module.offboardingtask.dto.request.UpdateOffboardingTaskRequest;
 import com.aluminibackend.api.module.offboardingtask.service.OffboardingTaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class OffboardingTaskController {
     }
 
     @GetMapping("/{taskId}")
+    @PreAuthorize("@securityAccessService.canAccessTask(#taskId, authentication)")
     public ResponseEntity<?> get(
             @PathVariable Long taskId
     ) {
@@ -37,6 +39,7 @@ public class OffboardingTaskController {
     }
 
     @GetMapping("/case/{caseId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'IT_OPS')")
     public ResponseEntity<?> getByCase(
             @PathVariable Long caseId
     ) {
@@ -45,7 +48,29 @@ public class OffboardingTaskController {
         );
     }
 
+    @GetMapping("/assignee/{userId}")
+    @PreAuthorize("@securityAccessService.canAccessUser(#userId, authentication)")
+    public ResponseEntity<?> getByAssignee(
+            @PathVariable Long userId
+    ) {
+        return ResponseEntity.ok(
+                service.getTasksByAssignee(userId)
+        );
+    }
+
+    @PutMapping("/{taskId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'IT_OPS')")
+    public ResponseEntity<?> update(
+            @PathVariable Long taskId,
+            @RequestBody @Valid UpdateOffboardingTaskRequest request
+    ) {
+        return ResponseEntity.ok(
+                service.updateTask(taskId, request)
+        );
+    }
+
     @PatchMapping("/{taskId}/complete")
+    @PreAuthorize("@securityAccessService.canAccessTask(#taskId, authentication)")
     public ResponseEntity<?> complete(
             @PathVariable Long taskId
     ) {

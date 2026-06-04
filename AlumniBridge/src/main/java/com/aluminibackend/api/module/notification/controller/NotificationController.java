@@ -31,13 +31,13 @@ public class NotificationController {
                 .body(notificationService.createNotification(request));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'ALUMNI_RELATIONS', 'TALENT_ACQUISITION')")
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getAllNotifications() {
         return ResponseEntity.ok(notificationService.getAllNotifications());
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@securityAccessService.canAccessNotification(#notificationId, authentication)")
     @GetMapping("/{notificationId}")
     public ResponseEntity<NotificationResponse> getNotificationById(
             @PathVariable Long notificationId
@@ -47,7 +47,7 @@ public class NotificationController {
         );
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@securityAccessService.canAccessUser(#userId, authentication)")
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<NotificationResponse>> getNotificationsByUser(
             @PathVariable Long userId
@@ -57,7 +57,7 @@ public class NotificationController {
         );
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@securityAccessService.canAccessUser(#userId, authentication)")
     @GetMapping("/user/{userId}/unread")
     public ResponseEntity<List<NotificationResponse>> getUnreadNotificationsByUser(
             @PathVariable Long userId
@@ -88,7 +88,7 @@ public class NotificationController {
         );
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@securityAccessService.canAccessNotification(#notificationId, authentication)")
     @PatchMapping("/{notificationId}/read")
     public ResponseEntity<NotificationResponse> markAsRead(
             @PathVariable Long notificationId
@@ -98,7 +98,7 @@ public class NotificationController {
         );
     }
 
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@securityAccessService.canAccessNotification(#notificationId, authentication)")
     @PatchMapping("/{notificationId}/dismiss")
     public ResponseEntity<NotificationResponse> dismissNotification(
             @PathVariable Long notificationId

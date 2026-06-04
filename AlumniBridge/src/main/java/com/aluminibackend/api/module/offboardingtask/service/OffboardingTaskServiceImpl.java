@@ -1,5 +1,7 @@
 package com.aluminibackend.api.module.offboardingtask.service;
 
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.offboarding.entity.OffboardingCase;
 import com.aluminibackend.api.module.offboarding.repository.OffboardingCaseRepository;
 import com.aluminibackend.api.module.offboardingtask.dto.request.CreateOffboardingTaskRequest;
@@ -27,6 +29,7 @@ public class OffboardingTaskServiceImpl implements OffboardingTaskService {
     private final OffboardingCaseRepository offboardingCaseRepository;
     private final UserRepository userRepository;
     private final OffboardingTaskMapper mapper;
+    private final NotificationService notificationService;
 
     @Override
     public OffboardingTaskResponse createTask(
@@ -52,7 +55,7 @@ public class OffboardingTaskServiceImpl implements OffboardingTaskService {
         OffboardingTask task =
                 OffboardingTask.builder()
                         .offboardingCase(offboardingCase)
-                        //   .category(request.getCategory())
+                        .category(request.getCategory())
                         .taskDescription(
                                 request.getTaskDescription()
                         )
@@ -63,6 +66,12 @@ public class OffboardingTaskServiceImpl implements OffboardingTaskService {
 
         OffboardingTask savedTask =
                 taskRepository.save(task);
+
+        notificationService.createSystemNotification(
+                assignedUser.getUserId(),
+                "New offboarding task assigned: " + savedTask.getTaskDescription(),
+                NotificationCategory.OFFBOARDING
+        );
 
         return mapper.toResponse(savedTask);
     }
@@ -178,6 +187,12 @@ public class OffboardingTaskServiceImpl implements OffboardingTaskService {
 
         OffboardingTask updatedTask =
                 taskRepository.save(task);
+
+        notificationService.createSystemNotification(
+                task.getOffboardingCase().getHrbpOwner().getUserId(),
+                "Offboarding task completed: " + task.getTaskDescription(),
+                NotificationCategory.OFFBOARDING
+        );
 
         return mapper.toResponse(updatedTask);
     }

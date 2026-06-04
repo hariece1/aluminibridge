@@ -1,6 +1,7 @@
 package com.aluminibackend.api.module.auth.service;
 
 import com.aluminibackend.api.module.user.entity.User;
+import com.aluminibackend.api.module.user.enums.UserStatus;
 import com.aluminibackend.api.module.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,6 +30,10 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),
+                user.getStatus() != UserStatus.INACTIVE,
+                true,
+                true,
+                true,
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
         );
     }

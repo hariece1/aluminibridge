@@ -20,4 +20,9 @@ public interface NotificationRepository
     List<Notification> findByCategory(NotificationCategory category);
 
     List<Notification> findByStatus(NotificationStatus status);
+
+    boolean existsByNotificationIdAndUser_Email(
+            Long notificationId,
+            String email
+    );
 }

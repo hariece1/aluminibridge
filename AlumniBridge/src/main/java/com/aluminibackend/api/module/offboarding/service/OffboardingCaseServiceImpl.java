@@ -1,5 +1,7 @@
 package com.aluminibackend.api.module.offboarding.service;
 
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.offboarding.dto.request.CreateOffboardingCaseRequest;
 import com.aluminibackend.api.module.offboarding.dto.request.UpdateOffboardingCaseRequest;
 import com.aluminibackend.api.module.offboarding.dto.response.OffboardingCaseResponse;
@@ -7,6 +9,10 @@ import com.aluminibackend.api.module.offboarding.entity.OffboardingCase;
 import com.aluminibackend.api.module.offboarding.enums.OffboardingStatus;
 import com.aluminibackend.api.module.offboarding.mapper.OffboardingCaseMapper;
 import com.aluminibackend.api.module.offboarding.repository.OffboardingCaseRepository;
+import com.aluminibackend.api.module.offboardingtask.entity.OffboardingTask;
+import com.aluminibackend.api.module.offboardingtask.enums.TaskCategory;
+import com.aluminibackend.api.module.offboardingtask.enums.TaskStatus;
+import com.aluminibackend.api.module.offboardingtask.repository.OffboardingTaskRepository;
 import com.aluminibackend.api.module.user.entity.User;
 import com.aluminibackend.api.module.user.enums.UserRole;
 import com.aluminibackend.api.module.user.repository.UserRepository;
@@ -20,8 +26,10 @@ import java.util.List;
 public class OffboardingCaseServiceImpl implements OffboardingCaseService {
 
     private final OffboardingCaseRepository offboardingCaseRepository;
+    private final OffboardingTaskRepository offboardingTaskRepository;
     private final UserRepository userRepository;
     private final OffboardingCaseMapper offboardingCaseMapper;
+    private final NotificationService notificationService;
 
     @Override
     public OffboardingCaseResponse createCase(CreateOffboardingCaseRequest request) {
@@ -52,6 +60,19 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
                 .build();
 
         OffboardingCase savedCase = offboardingCaseRepository.save(offboardingCase);
+        generateDefaultChecklist(savedCase);
+
+        notificationService.createSystemNotification(
+                employee.getUserId(),
+                "Your offboarding case has been initiated. Please review your checklist.",
+                NotificationCategory.OFFBOARDING
+        );
+
+        notificationService.createSystemNotification(
+                hrbpOwner.getUserId(),
+                "Offboarding case created for " + employee.getName() + ".",
+                NotificationCategory.OFFBOARDING
+        );
 
         return offboardingCaseMapper.toResponse(savedCase);
     }
@@ -147,5 +168,95 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
     private OffboardingCase findCaseById(Long caseId) {
         return offboardingCaseRepository.findById(caseId)
                 .orElseThrow(() -> new RuntimeException("Offboarding case not found with ID: " + caseId));
+    }
+
+    private void generateDefaultChecklist(OffboardingCase offboardingCase) {
+        User employee = offboardingCase.getEmployee();
+        User hrbpOwner = offboardingCase.getHrbpOwner();
+        User itOwner = userRepository.findByRole(UserRole.IT_OPS)
+                .stream()
+                .findFirst()
+                .orElse(hrbpOwner);
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.HR,
+                "Complete exit survey",
+                employee,
+                5
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.HR,
+                "Register or confirm alumni community preference",
+                employee,
+                3
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.MANAGER,
+                "Submit knowledge handover notes and active project summary",
+                employee,
+                7
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.IT,
+                "Revoke system access and collect assigned devices",
+                itOwner,
+                2
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.FINANCE,
+                "Verify expense, advance, and payroll clearance",
+                hrbpOwner,
+                2
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.FACILITIES,
+                "Confirm badge, workspace, and physical asset return",
+                hrbpOwner,
+                2
+        );
+
+        createDefaultTask(
+                offboardingCase,
+                TaskCategory.LEGAL,
+                "Confirm policy, NDA, and compliance clearance",
+                hrbpOwner,
+                1
+        );
+    }
+
+    private void createDefaultTask(
+            OffboardingCase offboardingCase,
+            TaskCategory category,
+            String description,
+            User assignee,
+            int dueDaysBeforeLastWorkingDate
+    ) {
+        OffboardingTask task = OffboardingTask.builder()
+                .offboardingCase(offboardingCase)
+                .category(category)
+                .taskDescription(description)
+                .assignedTo(assignee)
+                .dueDate(offboardingCase.getLastWorkingDate().minusDays(dueDaysBeforeLastWorkingDate))
+                .status(TaskStatus.PENDING)
+                .build();
+
+        offboardingTaskRepository.save(task);
+
+        notificationService.createSystemNotification(
+                assignee.getUserId(),
+                "New offboarding task assigned: " + description,
+                NotificationCategory.OFFBOARDING
+        );
     }
 }

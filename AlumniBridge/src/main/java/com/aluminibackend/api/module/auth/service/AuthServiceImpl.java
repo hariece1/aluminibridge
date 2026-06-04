@@ -7,6 +7,7 @@ import com.aluminibackend.api.module.auth.dto.response.CurrentUserResponse;
 import com.aluminibackend.api.module.auth.security.JwtService;
 import com.aluminibackend.api.module.user.entity.User;
 import com.aluminibackend.api.module.user.enums.AccountType;
+import com.aluminibackend.api.module.user.enums.UserRole;
 import com.aluminibackend.api.module.user.enums.UserStatus;
 import com.aluminibackend.api.module.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +42,7 @@ public class AuthServiceImpl implements AuthService {
                 .email(request.getEmail())
                 .phone(request.getPhone())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .role(UserRole.EMPLOYEE)
                 .accountType(
                         request.getAccountType() != null
                                 ? request.getAccountType()
