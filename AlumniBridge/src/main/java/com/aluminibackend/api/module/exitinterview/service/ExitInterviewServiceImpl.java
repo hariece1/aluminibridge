@@ -1,5 +1,8 @@
 package com.aluminibackend.api.module.exitinterview.service;
 
+import com.aluminibackend.api.module.audit.service.AuditLogService;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.exitinterview.dto.request.CreateExitInterviewRequest;
 import com.aluminibackend.api.module.exitinterview.dto.request.UpdateExitInterviewRequest;
 import com.aluminibackend.api.module.exitinterview.dto.response.ExitInterviewResponse;
@@ -27,6 +30,8 @@ public class ExitInterviewServiceImpl implements ExitInterviewService {
     private final OffboardingCaseRepository offboardingCaseRepository;
     private final UserRepository userRepository;
     private final ExitInterviewMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public ExitInterviewResponse scheduleInterview(CreateExitInterviewRequest request) {
@@ -55,6 +60,12 @@ public class ExitInterviewServiceImpl implements ExitInterviewService {
                 .build();
 
         ExitInterview savedInterview = interviewRepository.save(interview);
+        notificationService.createSystemNotification(
+                offboardingCase.getEmployee().getUserId(),
+                "Your exit interview has been scheduled.",
+                NotificationCategory.EXIT_INTERVIEW
+        );
+        auditLogService.record(interviewer.getUserId(), "SCHEDULE_EXIT_INTERVIEW", "EXIT_INTERVIEW");
 
         return mapper.toResponse(savedInterview);
     }
@@ -149,6 +160,11 @@ public class ExitInterviewServiceImpl implements ExitInterviewService {
         }
 
         ExitInterview updatedInterview = interviewRepository.save(interview);
+        auditLogService.record(
+                updatedInterview.getInterviewer().getUserId(),
+                "UPDATE_EXIT_INTERVIEW",
+                "EXIT_INTERVIEW"
+        );
 
         return mapper.toResponse(updatedInterview);
     }
@@ -166,6 +182,16 @@ public class ExitInterviewServiceImpl implements ExitInterviewService {
         interview.setStatus(ExitInterviewStatus.COMPLETED);
 
         ExitInterview updatedInterview = interviewRepository.save(interview);
+        notificationService.createSystemNotification(
+                interview.getEmployee().getUserId(),
+                "Your exit interview has been marked completed.",
+                NotificationCategory.EXIT_INTERVIEW
+        );
+        auditLogService.record(
+                interview.getInterviewer().getUserId(),
+                "COMPLETE_EXIT_INTERVIEW",
+                "EXIT_INTERVIEW"
+        );
 
         return mapper.toResponse(updatedInterview);
     }

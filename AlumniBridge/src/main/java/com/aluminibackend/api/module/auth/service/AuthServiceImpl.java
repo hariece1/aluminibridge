@@ -5,6 +5,9 @@ import com.aluminibackend.api.module.auth.dto.request.RegisterRequest;
 import com.aluminibackend.api.module.auth.dto.response.AuthResponse;
 import com.aluminibackend.api.module.auth.dto.response.CurrentUserResponse;
 import com.aluminibackend.api.module.auth.security.JwtService;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.user.entity.User;
 import com.aluminibackend.api.module.user.enums.AccountType;
 import com.aluminibackend.api.module.user.enums.UserRole;
@@ -24,6 +27,8 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public AuthResponse register(RegisterRequest request) {
@@ -56,6 +61,7 @@ public class AuthServiceImpl implements AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
+        auditLogService.record(savedUser.getUserId(), "REGISTER", "AUTH");
 
         String token = jwtService.generateToken(savedUser);
 
@@ -78,6 +84,14 @@ public class AuthServiceImpl implements AuthService {
         if (user.getStatus() == UserStatus.INACTIVE) {
             throw new RuntimeException("User account is inactive");
         }
+
+        notificationService.createSystemNotification(
+                user.getUserId(),
+                "Successful sign-in detected for your AlumniBridge account.",
+                NotificationCategory.OFFBOARDING
+        );
+
+        auditLogService.record(user.getUserId(), "LOGIN", "AUTH");
 
         String token = jwtService.generateToken(user);
 

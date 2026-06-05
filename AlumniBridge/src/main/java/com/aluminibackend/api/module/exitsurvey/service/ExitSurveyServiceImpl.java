@@ -1,5 +1,6 @@
 package com.aluminibackend.api.module.exitsurvey.service;
 
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.exitsurvey.dto.request.SubmitExitSurveyRequest;
 import com.aluminibackend.api.module.exitsurvey.dto.request.UpdateExitSurveyRequest;
 import com.aluminibackend.api.module.exitsurvey.dto.response.ExitSurveyResponseDto;
@@ -25,6 +26,7 @@ public class ExitSurveyServiceImpl implements ExitSurveyService {
     private final OffboardingCaseRepository offboardingCaseRepository;
     private final UserRepository userRepository;
     private final ExitSurveyMapper mapper;
+    private final AuditLogService auditLogService;
 
     @Override
     public ExitSurveyResponseDto submitSurvey(SubmitExitSurveyRequest request) {
@@ -63,6 +65,7 @@ public class ExitSurveyServiceImpl implements ExitSurveyService {
                         .build();
 
         ExitSurveyResponse savedSurvey = surveyRepository.save(survey);
+        auditLogService.record(employee.getUserId(), "SUBMIT_EXIT_SURVEY", "EXIT_SURVEY");
 
         return mapper.toResponse(savedSurvey);
     }
@@ -148,6 +151,11 @@ public class ExitSurveyServiceImpl implements ExitSurveyService {
         }
 
         ExitSurveyResponse updatedSurvey = surveyRepository.save(survey);
+        auditLogService.record(
+                survey.getEmployee().getUserId(),
+                "UPDATE_EXIT_SURVEY",
+                "EXIT_SURVEY"
+        );
 
         return mapper.toResponse(updatedSurvey);
     }

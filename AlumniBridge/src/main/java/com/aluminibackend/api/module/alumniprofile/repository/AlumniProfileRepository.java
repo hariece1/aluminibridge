@@ -19,6 +19,8 @@ public interface AlumniProfileRepository
 
     boolean existsByFormerEmployeeId(String formerEmployeeId);
 
+    boolean existsByAlumniIdAndUser_Email(Long alumniId, String email);
+
     List<AlumniProfile> findByEngagementTier(EngagementTier engagementTier);
 
     List<AlumniProfile> findByStatus(AlumniStatus status);

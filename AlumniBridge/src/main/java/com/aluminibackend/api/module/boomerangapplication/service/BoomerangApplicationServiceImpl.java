@@ -2,6 +2,7 @@ package com.aluminibackend.api.module.boomerangapplication.service;
 
 import com.aluminibackend.api.module.alumniprofile.entity.AlumniProfile;
 import com.aluminibackend.api.module.alumniprofile.repository.AlumniProfileRepository;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.boomerangapplication.dto.request.CreateBoomerangApplicationRequest;
 import com.aluminibackend.api.module.boomerangapplication.dto.request.UpdateBoomerangApplicationRequest;
 import com.aluminibackend.api.module.boomerangapplication.dto.response.BoomerangApplicationResponse;
@@ -9,6 +10,8 @@ import com.aluminibackend.api.module.boomerangapplication.entity.BoomerangApplic
 import com.aluminibackend.api.module.boomerangapplication.enums.BoomerangApplicationStatus;
 import com.aluminibackend.api.module.boomerangapplication.mapper.BoomerangApplicationMapper;
 import com.aluminibackend.api.module.boomerangapplication.repository.BoomerangApplicationRepository;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.rehireeligibility.entity.RehireEligibility;
 import com.aluminibackend.api.module.rehireeligibility.enums.RehireEligibilityStatus;
 import com.aluminibackend.api.module.rehireeligibility.repository.RehireEligibilityRepository;
@@ -32,6 +35,8 @@ public class BoomerangApplicationServiceImpl
     private final RehireEligibilityRepository rehireEligibilityRepository;
     private final UserRepository userRepository;
     private final BoomerangApplicationMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public BoomerangApplicationResponse createApplication(
@@ -76,7 +81,11 @@ public class BoomerangApplicationServiceImpl
                         .status(BoomerangApplicationStatus.APPLIED)
                         .build();
 
-        return mapper.toResponse(applicationRepository.save(application));
+        BoomerangApplication saved = applicationRepository.save(application);
+        notifyApplication(saved, "Your boomerang application has been submitted for job " + saved.getJobRequisitionId());
+        auditLogService.record(recruiter.getUserId(), "CREATE_BOOMERANG_APPLICATION", "BOOMERANG_APPLICATION");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -167,7 +176,15 @@ public class BoomerangApplicationServiceImpl
             application.setStatus(request.getStatus());
         }
 
-        return mapper.toResponse(applicationRepository.save(application));
+        BoomerangApplication saved = applicationRepository.save(application);
+        notifyApplication(saved, "Your boomerang application has been updated: " + saved.getStatus());
+        auditLogService.record(
+                saved.getRecruiter() != null ? saved.getRecruiter().getUserId() : null,
+                "UPDATE_BOOMERANG_APPLICATION",
+                "BOOMERANG_APPLICATION"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -178,7 +195,15 @@ public class BoomerangApplicationServiceImpl
         BoomerangApplication application = findApplicationById(applicationId);
         application.setStatus(status);
 
-        return mapper.toResponse(applicationRepository.save(application));
+        BoomerangApplication saved = applicationRepository.save(application);
+        notifyApplication(saved, "Your boomerang application status is now: " + saved.getStatus());
+        auditLogService.record(
+                saved.getRecruiter() != null ? saved.getRecruiter().getUserId() : null,
+                "UPDATE_BOOMERANG_STATUS",
+                "BOOMERANG_APPLICATION"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -202,5 +227,13 @@ public class BoomerangApplicationServiceImpl
                     "Only ADMIN, TALENT_ACQUISITION or HRBP can manage boomerang applications"
             );
         }
+    }
+
+    private void notifyApplication(BoomerangApplication application, String message) {
+        notificationService.createSystemNotification(
+                application.getAlumni().getUser().getUserId(),
+                message,
+                NotificationCategory.REHIRE_OPPORTUNITY
+        );
     }
 }

@@ -22,4 +22,8 @@ public interface AlumniReferralRepository
             String candidateEmail,
             String jobRequisitionId
     );
+
+    boolean existsByReferralIdAndAlumni_User_Email(Long referralId, String email);
+
+    boolean existsByAlumni_AlumniIdAndAlumni_User_Email(Long alumniId, String email);
 }

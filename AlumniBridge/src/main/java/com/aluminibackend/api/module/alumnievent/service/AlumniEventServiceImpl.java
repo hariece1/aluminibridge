@@ -8,6 +8,9 @@ import com.aluminibackend.api.module.alumnievent.enums.EventStatus;
 import com.aluminibackend.api.module.alumnievent.enums.EventType;
 import com.aluminibackend.api.module.alumnievent.mapper.AlumniEventMapper;
 import com.aluminibackend.api.module.alumnievent.repository.AlumniEventRepository;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +24,8 @@ public class AlumniEventServiceImpl implements AlumniEventService {
 
     private final AlumniEventRepository eventRepository;
     private final AlumniEventMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public AlumniEventResponse createEvent(CreateAlumniEventRequest request) {
@@ -123,7 +128,15 @@ public class AlumniEventServiceImpl implements AlumniEventService {
         }
 
         event.setStatus(EventStatus.PUBLISHED);
-        return mapper.toResponse(eventRepository.save(event));
+        AlumniEvent saved = eventRepository.save(event);
+
+        notificationService.createNotificationsForAlumniCommunity(
+                "New alumni event published: " + saved.getTitle(),
+                NotificationCategory.ALUMNI_EVENT
+        );
+        auditLogService.record(null, "PUBLISH_ALUMNI_EVENT", "ALUMNI_EVENT");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -135,7 +148,9 @@ public class AlumniEventServiceImpl implements AlumniEventService {
         }
 
         event.setStatus(EventStatus.COMPLETED);
-        return mapper.toResponse(eventRepository.save(event));
+        AlumniEvent saved = eventRepository.save(event);
+        auditLogService.record(null, "COMPLETE_ALUMNI_EVENT", "ALUMNI_EVENT");
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -147,7 +162,9 @@ public class AlumniEventServiceImpl implements AlumniEventService {
         }
 
         event.setStatus(EventStatus.CANCELLED);
-        return mapper.toResponse(eventRepository.save(event));
+        AlumniEvent saved = eventRepository.save(event);
+        auditLogService.record(null, "CANCEL_ALUMNI_EVENT", "ALUMNI_EVENT");
+        return mapper.toResponse(saved);
     }
 
     @Override

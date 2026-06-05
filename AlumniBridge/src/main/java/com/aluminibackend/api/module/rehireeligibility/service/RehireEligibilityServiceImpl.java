@@ -2,6 +2,9 @@ package com.aluminibackend.api.module.rehireeligibility.service;
 
 import com.aluminibackend.api.module.alumniprofile.entity.AlumniProfile;
 import com.aluminibackend.api.module.alumniprofile.repository.AlumniProfileRepository;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.rehireeligibility.dto.request.CreateRehireEligibilityRequest;
 import com.aluminibackend.api.module.rehireeligibility.dto.request.UpdateRehireEligibilityRequest;
 import com.aluminibackend.api.module.rehireeligibility.dto.response.RehireEligibilityResponse;
@@ -29,6 +32,8 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
     private final AlumniProfileRepository alumniProfileRepository;
     private final UserRepository userRepository;
     private final RehireEligibilityMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public RehireEligibilityResponse createEligibility(
@@ -64,7 +69,11 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
                 )
                 .build();
 
-        return mapper.toResponse(eligibilityRepository.save(eligibility));
+        RehireEligibility saved = eligibilityRepository.save(eligibility);
+        notifyEligibility(saved, "Your rehire eligibility has been reviewed: " + saved.getStatus());
+        auditLogService.record(reviewedBy.getUserId(), "CREATE_REHIRE_ELIGIBILITY", "REHIRE_ELIGIBILITY");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -161,7 +170,15 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
             eligibility.setStatus(request.getStatus());
         }
 
-        return mapper.toResponse(eligibilityRepository.save(eligibility));
+        RehireEligibility saved = eligibilityRepository.save(eligibility);
+        notifyEligibility(saved, "Your rehire eligibility has been updated: " + saved.getStatus());
+        auditLogService.record(
+                saved.getReviewedBy() != null ? saved.getReviewedBy().getUserId() : null,
+                "UPDATE_REHIRE_ELIGIBILITY",
+                "REHIRE_ELIGIBILITY"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -171,7 +188,15 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
         eligibility.setStatus(RehireEligibilityStatus.ELIGIBLE);
         eligibility.setEligibilityReviewDate(LocalDate.now());
 
-        return mapper.toResponse(eligibilityRepository.save(eligibility));
+        RehireEligibility saved = eligibilityRepository.save(eligibility);
+        notifyEligibility(saved, "You are eligible for rehire.");
+        auditLogService.record(
+                saved.getReviewedBy() != null ? saved.getReviewedBy().getUserId() : null,
+                "MARK_REHIRE_ELIGIBLE",
+                "REHIRE_ELIGIBILITY"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -181,7 +206,15 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
         eligibility.setStatus(RehireEligibilityStatus.INELIGIBLE);
         eligibility.setEligibilityReviewDate(LocalDate.now());
 
-        return mapper.toResponse(eligibilityRepository.save(eligibility));
+        RehireEligibility saved = eligibilityRepository.save(eligibility);
+        notifyEligibility(saved, "Your profile is currently not eligible for rehire.");
+        auditLogService.record(
+                saved.getReviewedBy() != null ? saved.getReviewedBy().getUserId() : null,
+                "MARK_REHIRE_INELIGIBLE",
+                "REHIRE_ELIGIBILITY"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -191,7 +224,15 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
         eligibility.setStatus(RehireEligibilityStatus.UNDER_REVIEW);
         eligibility.setEligibilityReviewDate(LocalDate.now());
 
-        return mapper.toResponse(eligibilityRepository.save(eligibility));
+        RehireEligibility saved = eligibilityRepository.save(eligibility);
+        notifyEligibility(saved, "Your rehire eligibility is under review.");
+        auditLogService.record(
+                saved.getReviewedBy() != null ? saved.getReviewedBy().getUserId() : null,
+                "MARK_REHIRE_UNDER_REVIEW",
+                "REHIRE_ELIGIBILITY"
+        );
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -229,5 +270,13 @@ public class RehireEligibilityServiceImpl implements RehireEligibilityService {
         }
 
         return RehireEligibilityStatus.UNDER_REVIEW;
+    }
+
+    private void notifyEligibility(RehireEligibility eligibility, String message) {
+        notificationService.createSystemNotification(
+                eligibility.getAlumni().getUser().getUserId(),
+                message,
+                NotificationCategory.REHIRE_OPPORTUNITY
+        );
     }
 }

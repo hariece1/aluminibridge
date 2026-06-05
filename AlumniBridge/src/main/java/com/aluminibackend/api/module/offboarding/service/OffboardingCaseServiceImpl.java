@@ -2,6 +2,7 @@ package com.aluminibackend.api.module.offboarding.service;
 
 import com.aluminibackend.api.module.notification.enums.NotificationCategory;
 import com.aluminibackend.api.module.notification.service.NotificationService;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.offboarding.dto.request.CreateOffboardingCaseRequest;
 import com.aluminibackend.api.module.offboarding.dto.request.UpdateOffboardingCaseRequest;
 import com.aluminibackend.api.module.offboarding.dto.response.OffboardingCaseResponse;
@@ -30,6 +31,7 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
     private final UserRepository userRepository;
     private final OffboardingCaseMapper offboardingCaseMapper;
     private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public OffboardingCaseResponse createCase(CreateOffboardingCaseRequest request) {
@@ -73,6 +75,7 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
                 "Offboarding case created for " + employee.getName() + ".",
                 NotificationCategory.OFFBOARDING
         );
+        auditLogService.record(hrbpOwner.getUserId(), "CREATE_OFFBOARDING_CASE", "OFFBOARDING");
 
         return offboardingCaseMapper.toResponse(savedCase);
     }
@@ -145,6 +148,11 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
         }
 
         OffboardingCase updatedCase = offboardingCaseRepository.save(offboardingCase);
+        auditLogService.record(
+                updatedCase.getHrbpOwner().getUserId(),
+                "UPDATE_OFFBOARDING_CASE",
+                "OFFBOARDING"
+        );
 
         return offboardingCaseMapper.toResponse(updatedCase);
     }
@@ -155,6 +163,11 @@ public class OffboardingCaseServiceImpl implements OffboardingCaseService {
         offboardingCase.setStatus(status);
 
         OffboardingCase updatedCase = offboardingCaseRepository.save(offboardingCase);
+        auditLogService.record(
+                updatedCase.getHrbpOwner().getUserId(),
+                "UPDATE_OFFBOARDING_STATUS_" + status,
+                "OFFBOARDING"
+        );
 
         return offboardingCaseMapper.toResponse(updatedCase);
     }

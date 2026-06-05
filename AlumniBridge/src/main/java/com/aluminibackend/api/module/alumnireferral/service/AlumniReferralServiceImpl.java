@@ -2,6 +2,7 @@ package com.aluminibackend.api.module.alumnireferral.service;
 
 import com.aluminibackend.api.module.alumniprofile.entity.AlumniProfile;
 import com.aluminibackend.api.module.alumniprofile.repository.AlumniProfileRepository;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.alumnireferral.dto.request.CreateAlumniReferralRequest;
 import com.aluminibackend.api.module.alumnireferral.dto.request.UpdateAlumniReferralRequest;
 import com.aluminibackend.api.module.alumnireferral.dto.response.AlumniReferralResponse;
@@ -9,6 +10,8 @@ import com.aluminibackend.api.module.alumnireferral.entity.AlumniReferral;
 import com.aluminibackend.api.module.alumnireferral.enums.AlumniReferralStatus;
 import com.aluminibackend.api.module.alumnireferral.mapper.AlumniReferralMapper;
 import com.aluminibackend.api.module.alumnireferral.repository.AlumniReferralRepository;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,8 @@ public class AlumniReferralServiceImpl implements AlumniReferralService {
     private final AlumniReferralRepository referralRepository;
     private final AlumniProfileRepository alumniProfileRepository;
     private final AlumniReferralMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public AlumniReferralResponse createReferral(
@@ -49,7 +54,11 @@ public class AlumniReferralServiceImpl implements AlumniReferralService {
                 .status(AlumniReferralStatus.SUBMITTED)
                 .build();
 
-        return mapper.toResponse(referralRepository.save(referral));
+        AlumniReferral saved = referralRepository.save(referral);
+        notifyReferral(saved, "Your referral has been submitted for " + saved.getCandidateName());
+        auditLogService.record(alumni.getUser().getUserId(), "CREATE_ALUMNI_REFERRAL", "ALUMNI_REFERRAL");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -132,7 +141,11 @@ public class AlumniReferralServiceImpl implements AlumniReferralService {
             referral.setStatus(request.getStatus());
         }
 
-        return mapper.toResponse(referralRepository.save(referral));
+        AlumniReferral saved = referralRepository.save(referral);
+        notifyReferral(saved, "Your referral has been updated: " + saved.getStatus());
+        auditLogService.record(saved.getAlumni().getUser().getUserId(), "UPDATE_ALUMNI_REFERRAL", "ALUMNI_REFERRAL");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -143,7 +156,11 @@ public class AlumniReferralServiceImpl implements AlumniReferralService {
         AlumniReferral referral = findReferralById(referralId);
         referral.setStatus(status);
 
-        return mapper.toResponse(referralRepository.save(referral));
+        AlumniReferral saved = referralRepository.save(referral);
+        notifyReferral(saved, "Your referral status is now: " + saved.getStatus());
+        auditLogService.record(saved.getAlumni().getUser().getUserId(), "UPDATE_ALUMNI_REFERRAL_STATUS", "ALUMNI_REFERRAL");
+
+        return mapper.toResponse(saved);
     }
 
     @Override
@@ -157,5 +174,13 @@ public class AlumniReferralServiceImpl implements AlumniReferralService {
                 .orElseThrow(() -> new RuntimeException(
                         "Alumni referral not found with ID: " + referralId
                 ));
+    }
+
+    private void notifyReferral(AlumniReferral referral, String message) {
+        notificationService.createSystemNotification(
+                referral.getAlumni().getUser().getUserId(),
+                message,
+                NotificationCategory.REFERRAL
+        );
     }
 }

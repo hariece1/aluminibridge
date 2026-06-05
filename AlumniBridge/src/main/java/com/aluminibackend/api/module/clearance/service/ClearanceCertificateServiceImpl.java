@@ -1,5 +1,6 @@
 package com.aluminibackend.api.module.clearance.service;
 
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.clearance.dto.request.CreateClearanceCertificateRequest;
 import com.aluminibackend.api.module.clearance.dto.response.ClearanceCertificateResponse;
 import com.aluminibackend.api.module.clearance.entity.ClearanceCertificate;
@@ -32,6 +33,7 @@ public class ClearanceCertificateServiceImpl
     private final OffboardingTaskRepository taskRepository;
     private final UserRepository userRepository;
     private final ClearanceCertificateMapper mapper;
+    private final AuditLogService auditLogService;
 
     @Override
     public ClearanceCertificateResponse issueCertificate(
@@ -96,6 +98,7 @@ public class ClearanceCertificateServiceImpl
 
         ClearanceCertificate savedCertificate =
                 certificateRepository.save(certificate);
+        auditLogService.record(issuedBy.getUserId(), "ISSUE_CLEARANCE_CERTIFICATE", "CLEARANCE");
 
         return mapper.toResponse(savedCertificate);
     }

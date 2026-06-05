@@ -1,5 +1,6 @@
 package com.aluminibackend.api.module.knowledgehandover.service;
 
+import com.aluminibackend.api.module.audit.service.AuditLogService;
 import com.aluminibackend.api.module.knowledgehandover.dto.request.CreateKnowledgeHandoverRequest;
 import com.aluminibackend.api.module.knowledgehandover.dto.request.UpdateKnowledgeHandoverRequest;
 import com.aluminibackend.api.module.knowledgehandover.dto.response.KnowledgeHandoverResponse;
@@ -26,6 +27,7 @@ public class KnowledgeHandoverServiceImpl implements KnowledgeHandoverService {
     private final OffboardingCaseRepository offboardingCaseRepository;
     private final UserRepository userRepository;
     private final KnowledgeHandoverMapper mapper;
+    private final AuditLogService auditLogService;
 
     @Override
     public KnowledgeHandoverResponse createHandover(CreateKnowledgeHandoverRequest request) {
@@ -59,6 +61,11 @@ public class KnowledgeHandoverServiceImpl implements KnowledgeHandoverService {
                 .build();
 
         KnowledgeHandover savedHandover = handoverRepository.save(handover);
+        auditLogService.record(
+                offboardingCase.getEmployee().getUserId(),
+                "CREATE_KNOWLEDGE_HANDOVER",
+                "KNOWLEDGE_HANDOVER"
+        );
 
         return mapper.toResponse(savedHandover);
     }
@@ -160,6 +167,11 @@ public class KnowledgeHandoverServiceImpl implements KnowledgeHandoverService {
         }
 
         KnowledgeHandover updatedHandover = handoverRepository.save(handover);
+        auditLogService.record(
+                updatedHandover.getEmployee().getUserId(),
+                "UPDATE_KNOWLEDGE_HANDOVER",
+                "KNOWLEDGE_HANDOVER"
+        );
 
         return mapper.toResponse(updatedHandover);
     }
@@ -170,6 +182,11 @@ public class KnowledgeHandoverServiceImpl implements KnowledgeHandoverService {
         handover.setStatus(HandoverStatus.COMPLETED);
 
         KnowledgeHandover updatedHandover = handoverRepository.save(handover);
+        auditLogService.record(
+                updatedHandover.getEmployee().getUserId(),
+                "COMPLETE_KNOWLEDGE_HANDOVER",
+                "KNOWLEDGE_HANDOVER"
+        );
 
         return mapper.toResponse(updatedHandover);
     }
@@ -185,6 +202,11 @@ public class KnowledgeHandoverServiceImpl implements KnowledgeHandoverService {
         handover.setStatus(HandoverStatus.MANAGER_SIGNED);
 
         KnowledgeHandover updatedHandover = handoverRepository.save(handover);
+        auditLogService.record(
+                updatedHandover.getSuccessor().getUserId(),
+                "MANAGER_SIGNOFF_KNOWLEDGE_HANDOVER",
+                "KNOWLEDGE_HANDOVER"
+        );
 
         return mapper.toResponse(updatedHandover);
     }

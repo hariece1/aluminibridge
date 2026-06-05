@@ -10,6 +10,9 @@ import com.aluminibackend.api.module.alumnicommunication.enums.CommunicationStat
 import com.aluminibackend.api.module.alumnicommunication.enums.CommunicationType;
 import com.aluminibackend.api.module.alumnicommunication.mapper.AlumniCommunicationMapper;
 import com.aluminibackend.api.module.alumnicommunication.repository.AlumniCommunicationRepository;
+import com.aluminibackend.api.module.audit.service.AuditLogService;
+import com.aluminibackend.api.module.notification.enums.NotificationCategory;
+import com.aluminibackend.api.module.notification.service.NotificationService;
 import com.aluminibackend.api.module.user.entity.User;
 import com.aluminibackend.api.module.user.enums.UserRole;
 import com.aluminibackend.api.module.user.repository.UserRepository;
@@ -29,6 +32,8 @@ public class AlumniCommunicationServiceImpl
     private final AlumniCommunicationRepository communicationRepository;
     private final UserRepository userRepository;
     private final AlumniCommunicationMapper mapper;
+    private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     @Override
     public AlumniCommunicationResponse createCommunication(
@@ -200,6 +205,16 @@ public class AlumniCommunicationServiceImpl
         AlumniCommunication sent =
                 communicationRepository.save(communication);
 
+        notificationService.createNotificationsForAlumniCommunity(
+                "New alumni communication: " + sent.getSubject(),
+                resolveNotificationCategory(sent.getCommunicationType())
+        );
+        auditLogService.record(
+                sent.getSentBy() != null ? sent.getSentBy().getUserId() : null,
+                "SEND_ALUMNI_COMMUNICATION",
+                "ALUMNI_COMMUNICATION"
+        );
+
         return mapper.toResponse(sent);
     }
 
@@ -283,5 +298,23 @@ public class AlumniCommunicationServiceImpl
                         "Alumni communication not found with ID: "
                                 + communicationId
                 ));
+    }
+
+    private NotificationCategory resolveNotificationCategory(
+            CommunicationType communicationType
+    ) {
+        if (communicationType == CommunicationType.EVENT_INVITE) {
+            return NotificationCategory.ALUMNI_EVENT;
+        }
+
+        if (communicationType == CommunicationType.JOB_ALERT) {
+            return NotificationCategory.REHIRE_OPPORTUNITY;
+        }
+
+        if (communicationType == CommunicationType.SURVEY_REQUEST) {
+            return NotificationCategory.EXIT_INTERVIEW;
+        }
+
+        return NotificationCategory.ALUMNI_EVENT;
     }
 }

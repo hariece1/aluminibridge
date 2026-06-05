@@ -1,0 +1,2223 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R] /Count 16 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3325 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(# AlumniBridge Backend API and Testing Documentation) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Generated for the Spring Boot backend in `F:\\Project 2.0\\AlumniBridge\\AlumniBridge`.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 1. Scope) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(This document covers API endpoints, role-based access, seeded users, role-flow testing, endpoint testing,) Tj
+0 -11 Td
+(expected notification/audit behavior, and remaining backend risks.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 2. Runtime and Seeder) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Base URL: `http://localhost:8080`) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Seeder command:) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(```powershell) Tj
+0 -11 Td
+(.\\mvnw.cmd spring-boot:run -Dspring-boot.run.arguments="--seed-roles") Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(All seeded users use password `Check@rolenow26`.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(| Role | Email |) Tj
+0 -11 Td
+(|---|---|) Tj
+0 -11 Td
+(| ADMIN | `admin@cognizant.com` |) Tj
+0 -11 Td
+(| HRBP | `hrbp@cognizant.com` |) Tj
+0 -11 Td
+(| IT_OPS | `itops@cognizant.com` |) Tj
+0 -11 Td
+(| ALUMNI_RELATIONS | `alumnirelations@cognizant.com` |) Tj
+0 -11 Td
+(| TALENT_ACQUISITION | `talentacquisition@cognizant.com` |) Tj
+0 -11 Td
+(| EMPLOYEE | `employee@cognizant.com` |) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 3. Authentication Pattern) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Login using `POST /api/auth/login`.) Tj
+0 -11 Td
+(2. Copy the `token` from the response.) Tj
+0 -11 Td
+(3. Send protected requests with header `Authorization: Bearer <token>`.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Example login:) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(```bash) Tj
+0 -11 Td
+(curl -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{ "email":) Tj
+0 -11 Td
+("admin@cognizant.com", "password": "Check@rolenow26" }') Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 4. Role Access Matrix) Tj
+0 -11 Td
+(| Role | Expected access |) Tj
+0 -11 Td
+(|---|---|) Tj
+0 -11 Td
+(| ADMIN | All modules, audit logs, admin config, delete/admin operations. |) Tj
+0 -11 Td
+(| HRBP | Offboarding, users read/conversion, interviews, surveys, handovers, clearance, rehire support. |) Tj
+0 -11 Td
+(| IT_OPS | Assigned offboarding tasks and case task board. |) Tj
+0 -11 Td
+(| ALUMNI_RELATIONS | Alumni profiles, events, communications, notifications, reports. |) Tj
+0 -11 Td
+(| TALENT_ACQUISITION | Alumni profiles, rehire eligibility, boomerang pipeline, referrals, reports. |) Tj
+0 -11 Td
+(| EMPLOYEE | Own tasks, own profile/referrals/notifications, survey submission, public events. |) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Modules covered: Admin Config, Alumni Communications, Alumni Events, Alumni Profiles, Alumni Referrals,) Tj
+0 -11 Td
+(Audit Logs, Auth, Boomerang Applications, Clearance, Exit Interviews, Exit Surveys, Handover Documents,) Tj
+0 -11 Td
+(Knowledge Handover, Notifications, Offboarding Cases, Offboarding Tasks, Rehire Eligibility, Reports,) Tj
+0 -11 Td
+(Users.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 5. API Endpoint Reference) Tj
+0 -11 Td
+(| Module | Method | Endpoint | Access | Purpose |) Tj
+0 -11 Td
+(|---|---:|---|---|---|) Tj
+0 -11 Td
+(| Auth | POST | `/api/auth/register` | Public | Register a self-service employee account. Role is forced) Tj
+0 -11 Td
+(to EMPLOYEE. |) Tj
+0 -11 Td
+(| Auth | POST | `/api/auth/login` | Public | Authenticate and receive JWT token. |) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5748 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| Auth | GET | `/api/auth/me` | Authenticated | Read current logged-in user profile. |) Tj
+0 -11 Td
+(| Users | POST | `/api/users` | ADMIN | Create managed users with selected role. |) Tj
+0 -11 Td
+(| Users | GET | `/api/users` | ADMIN, HRBP | List users. |) Tj
+0 -11 Td
+(| Users | GET | `/api/users/{userId}` | ADMIN, HRBP | Get user by id. |) Tj
+0 -11 Td
+(| Users | GET | `/api/users/employee/{employeeId}` | ADMIN, HRBP | Get user by employee id. |) Tj
+0 -11 Td
+(| Users | GET | `/api/users/role/{role}` | ADMIN, HRBP | Filter users by role. |) Tj
+0 -11 Td
+(| Users | GET | `/api/users/status/{status}` | ADMIN, HRBP | Filter users by status. |) Tj
+0 -11 Td
+(| Users | PUT | `/api/users/{userId}` | ADMIN | Update user. |) Tj
+0 -11 Td
+(| Users | PATCH | `/api/users/{userId}/deactivate` | ADMIN, HRBP | Deactivate user. |) Tj
+0 -11 Td
+(| Users | PATCH | `/api/users/{userId}/convert-to-alumni` | ADMIN, HRBP | Convert active user to alumni) Tj
+0 -11 Td
+(account. |) Tj
+0 -11 Td
+(| Users | DELETE | `/api/users/{userId}` | ADMIN | Delete user. |) Tj
+0 -11 Td
+(| Offboarding Cases | POST | `/api/offboarding-cases` | ADMIN, HRBP | Create offboarding case and auto-) Tj
+0 -11 Td
+(generate default checklist tasks. |) Tj
+0 -11 Td
+(| Offboarding Cases | GET | `/api/offboarding-cases` | ADMIN, HRBP | List all cases. |) Tj
+0 -11 Td
+(| Offboarding Cases | GET | `/api/offboarding-cases/{caseId}` | ADMIN, HRBP, EMPLOYEE | Get case by id. |) Tj
+0 -11 Td
+(| Offboarding Cases | GET | `/api/offboarding-cases/employee/{employeeId}` | ADMIN, HRBP | Cases by) Tj
+0 -11 Td
+(employee. |) Tj
+0 -11 Td
+(| Offboarding Cases | GET | `/api/offboarding-cases/hrbp/{hrbpOwnerId}` | ADMIN, HRBP | Cases by HRBP) Tj
+0 -11 Td
+(owner. |) Tj
+0 -11 Td
+(| Offboarding Cases | GET | `/api/offboarding-cases/status/{status}` | ADMIN, HRBP | Cases by status. |) Tj
+0 -11 Td
+(| Offboarding Cases | PUT | `/api/offboarding-cases/{caseId}` | ADMIN, HRBP | Update case. |) Tj
+0 -11 Td
+(| Offboarding Cases | PATCH | `/api/offboarding-cases/{caseId}/status/{status}` | ADMIN, HRBP | Update) Tj
+0 -11 Td
+(case status. |) Tj
+0 -11 Td
+(| Offboarding Cases | DELETE | `/api/offboarding-cases/{caseId}` | ADMIN | Delete case. |) Tj
+0 -11 Td
+(| Offboarding Tasks | POST | `/api/offboarding-tasks` | ADMIN, HRBP | Create task with category. |) Tj
+0 -11 Td
+(| Offboarding Tasks | GET | `/api/offboarding-tasks/{taskId}` | Staff or assigned user | Get task. |) Tj
+0 -11 Td
+(| Offboarding Tasks | GET | `/api/offboarding-tasks/case/{caseId}` | ADMIN, HRBP, IT_OPS | Tasks by case.) Tj
+0 -11 Td
+(|) Tj
+0 -11 Td
+(| Offboarding Tasks | GET | `/api/offboarding-tasks/assignee/{userId}` | Staff or same user | Tasks by) Tj
+0 -11 Td
+(assignee. |) Tj
+0 -11 Td
+(| Offboarding Tasks | PUT | `/api/offboarding-tasks/{taskId}` | ADMIN, HRBP, IT_OPS | Update task. |) Tj
+0 -11 Td
+(| Offboarding Tasks | PATCH | `/api/offboarding-tasks/{taskId}/complete` | Staff or assigned user |) Tj
+0 -11 Td
+(Complete task. |) Tj
+0 -11 Td
+(| Offboarding Tasks | DELETE | `/api/offboarding-tasks/{taskId}` | ADMIN | Delete task. |) Tj
+0 -11 Td
+(| Clearance | POST | `/api/clearance-certificates` | ADMIN, HRBP | Issue certificate; sets case COMPLETE) Tj
+0 -11 Td
+(or CLEARANCE_PENDING based on task state. |) Tj
+0 -11 Td
+(| Clearance | GET | `/api/clearance-certificates` | ADMIN, HRBP | List certificates. |) Tj
+0 -11 Td
+(| Clearance | GET | `/api/clearance-certificates/{certId}` | ADMIN, HRBP | Get certificate. |) Tj
+0 -11 Td
+(| Clearance | GET | `/api/clearance-certificates/case/{caseId}` | ADMIN, HRBP, EMPLOYEE | Certificate by) Tj
+0 -11 Td
+(case. |) Tj
+0 -11 Td
+(| Clearance | GET | `/api/clearance-certificates/status/{status}` | ADMIN, HRBP | Certificates by status.) Tj
+0 -11 Td
+(|) Tj
+0 -11 Td
+(| Clearance | DELETE | `/api/clearance-certificates/{certId}` | ADMIN | Delete certificate. |) Tj
+0 -11 Td
+(| Exit Interviews | POST | `/api/exit-interviews` | ADMIN, HRBP | Schedule interview. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews` | ADMIN, HRBP | List interviews. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews/{interviewId}` | ADMIN, HRBP, EMPLOYEE | Get interview. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews/case/{caseId}` | ADMIN, HRBP, EMPLOYEE | Interview by) Tj
+0 -11 Td
+(case. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews/employee/{employeeId}` | ADMIN, HRBP | Interviews by) Tj
+0 -11 Td
+(employee. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews/interviewer/{interviewerId}` | ADMIN, HRBP | Interviews) Tj
+0 -11 Td
+(by interviewer. |) Tj
+0 -11 Td
+(| Exit Interviews | GET | `/api/exit-interviews/status/{status}` | ADMIN, HRBP | Interviews by status. |) Tj
+0 -11 Td
+(| Exit Interviews | PUT | `/api/exit-interviews/{interviewId}` | ADMIN, HRBP | Update interview. |) Tj
+0 -11 Td
+(| Exit Interviews | PATCH | `/api/exit-interviews/{interviewId}/complete` | ADMIN, HRBP | Complete) Tj
+0 -11 Td
+(interview with reason and feedback. |) Tj
+0 -11 Td
+(| Exit Interviews | DELETE | `/api/exit-interviews/{interviewId}` | ADMIN | Delete interview. |) Tj
+0 -11 Td
+(| Exit Surveys | POST | `/api/exit-surveys` | ADMIN, HRBP, EMPLOYEE | Submit survey once per case. |) Tj
+0 -11 Td
+(| Exit Surveys | GET | `/api/exit-surveys` | ADMIN, HRBP | List surveys. |) Tj
+0 -11 Td
+(| Exit Surveys | GET | `/api/exit-surveys/{responseId}` | ADMIN, HRBP | Get survey. |) Tj
+0 -11 Td
+(| Exit Surveys | GET | `/api/exit-surveys/case/{caseId}` | ADMIN, HRBP | Survey by case. |) Tj
+0 -11 Td
+(| Exit Surveys | GET | `/api/exit-surveys/employee/{employeeId}` | ADMIN, HRBP | Surveys by employee. |) Tj
+0 -11 Td
+(| Exit Surveys | GET | `/api/exit-surveys/anonymous` | ADMIN, HRBP | Anonymous surveys. |) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 5189 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| Exit Surveys | PUT | `/api/exit-surveys/{responseId}` | ADMIN, HRBP | Update survey. |) Tj
+0 -11 Td
+(| Exit Surveys | DELETE | `/api/exit-surveys/{responseId}` | ADMIN | Delete survey. |) Tj
+0 -11 Td
+(| Knowledge Handover | POST | `/api/knowledge-handovers` | ADMIN, HRBP, EMPLOYEE | Create handover) Tj
+0 -11 Td
+(record. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers` | ADMIN, HRBP | List handovers. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers/{handoverId}` | ADMIN, HRBP, EMPLOYEE | Get) Tj
+0 -11 Td
+(handover. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers/case/{caseId}` | ADMIN, HRBP, EMPLOYEE | Handover) Tj
+0 -11 Td
+(by case. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers/employee/{employeeId}` | ADMIN, HRBP | Handovers) Tj
+0 -11 Td
+(by employee. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers/successor/{successorId}` | ADMIN, HRBP, EMPLOYEE |) Tj
+0 -11 Td
+(Handovers by successor. |) Tj
+0 -11 Td
+(| Knowledge Handover | GET | `/api/knowledge-handovers/status/{status}` | ADMIN, HRBP | Handovers by) Tj
+0 -11 Td
+(status. |) Tj
+0 -11 Td
+(| Knowledge Handover | PUT | `/api/knowledge-handovers/{handoverId}` | ADMIN, HRBP, EMPLOYEE | Update) Tj
+0 -11 Td
+(handover. |) Tj
+0 -11 Td
+(| Knowledge Handover | PATCH | `/api/knowledge-handovers/{handoverId}/complete` | ADMIN, HRBP, EMPLOYEE |) Tj
+0 -11 Td
+(Mark completed. |) Tj
+0 -11 Td
+(| Knowledge Handover | PATCH | `/api/knowledge-handovers/{handoverId}/manager-signoff` | ADMIN, HRBP |) Tj
+0 -11 Td
+(Manager signoff. |) Tj
+0 -11 Td
+(| Knowledge Handover | DELETE | `/api/knowledge-handovers/{handoverId}` | ADMIN | Delete handover. |) Tj
+0 -11 Td
+(| Handover Documents | POST | `/api/handover-documents` | ADMIN, HRBP, EMPLOYEE | Create document) Tj
+0 -11 Td
+(metadata with filePath. |) Tj
+0 -11 Td
+(| Handover Documents | GET | `/api/handover-documents/{docId}` | ADMIN, HRBP, EMPLOYEE | Get document. |) Tj
+0 -11 Td
+(| Handover Documents | GET | `/api/handover-documents/handover/{handoverId}` | ADMIN, HRBP, EMPLOYEE |) Tj
+0 -11 Td
+(Documents by handover. |) Tj
+0 -11 Td
+(| Handover Documents | GET | `/api/handover-documents/type/{documentType}` | ADMIN, HRBP | Documents by) Tj
+0 -11 Td
+(type. |) Tj
+0 -11 Td
+(| Handover Documents | GET | `/api/handover-documents/status/{status}` | ADMIN, HRBP | Documents by) Tj
+0 -11 Td
+(status. |) Tj
+0 -11 Td
+(| Handover Documents | PUT | `/api/handover-documents/{docId}` | ADMIN, HRBP, EMPLOYEE | Update document) Tj
+0 -11 Td
+(metadata. |) Tj
+0 -11 Td
+(| Handover Documents | PATCH | `/api/handover-documents/{docId}/review` | ADMIN, HRBP, EMPLOYEE | Mark) Tj
+0 -11 Td
+(reviewed by successor. |) Tj
+0 -11 Td
+(| Handover Documents | DELETE | `/api/handover-documents/{docId}` | ADMIN | Delete document. |) Tj
+0 -11 Td
+(| Alumni Profiles | POST | `/api/alumni-profiles` | ADMIN, HRBP | Create alumni profile and convert user) Tj
+0 -11 Td
+(account to ALUMNI. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION |) Tj
+0 -11 Td
+(List profiles. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/{alumniId}` | Staff or profile owner | Get profile. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/user/{userId}` | Staff or same user | Get profile by) Tj
+0 -11 Td
+(user. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/former-employee/{formerEmployeeId}` | Staff | Get by) Tj
+0 -11 Td
+(former employee id. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/engagement/{engagementTier}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Filter engagement tier. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/status/{status}` | ADMIN, HRBP, ALUMNI_RELATIONS | Filter) Tj
+0 -11 Td
+(status. |) Tj
+0 -11 Td
+(| Alumni Profiles | GET | `/api/alumni-profiles/community-opt-in` | ADMIN, HRBP, ALUMNI_RELATIONS | Opt-) Tj
+0 -11 Td
+(in profiles. |) Tj
+0 -11 Td
+(| Alumni Profiles | PUT | `/api/alumni-profiles/{alumniId}` | Staff or profile owner | Update profile. |) Tj
+0 -11 Td
+(| Alumni Profiles | PATCH | `/api/alumni-profiles/{alumniId}/deactivate` | ADMIN, HRBP, ALUMNI_RELATIONS) Tj
+0 -11 Td
+(| Deactivate profile. |) Tj
+0 -11 Td
+(| Alumni Profiles | DELETE | `/api/alumni-profiles/{alumniId}` | ADMIN | Delete profile. |) Tj
+0 -11 Td
+(| Alumni Events | POST | `/api/alumni-events` | ADMIN, ALUMNI_RELATIONS | Create event. |) Tj
+0 -11 Td
+(| Alumni Events | GET | `/api/alumni-events` | ADMIN, ALUMNI_RELATIONS, EMPLOYEE, TALENT_ACQUISITION |) Tj
+0 -11 Td
+(List events. |) Tj
+0 -11 Td
+(| Alumni Events | GET | `/api/alumni-events/{eventId}` | ADMIN, ALUMNI_RELATIONS, EMPLOYEE,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Get event. |) Tj
+0 -11 Td
+(| Alumni Events | GET | `/api/alumni-events/type/{eventType}` | ADMIN, ALUMNI_RELATIONS | Filter type. |) Tj
+0 -11 Td
+(| Alumni Events | GET | `/api/alumni-events/status/{status}` | ADMIN, ALUMNI_RELATIONS | Filter status. |) Tj
+0 -11 Td
+(| Alumni Events | GET | `/api/alumni-events/cohort/{targetCohort}` | ADMIN, ALUMNI_RELATIONS | Filter) Tj
+0 -11 Td
+(cohort. |) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 5190 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| Alumni Events | PUT | `/api/alumni-events/{eventId}` | ADMIN, ALUMNI_RELATIONS | Update event. |) Tj
+0 -11 Td
+(| Alumni Events | PATCH | `/api/alumni-events/{eventId}/publish` | ADMIN, ALUMNI_RELATIONS | Publish) Tj
+0 -11 Td
+(event and notify alumni. |) Tj
+0 -11 Td
+(| Alumni Events | PATCH | `/api/alumni-events/{eventId}/complete` | ADMIN, ALUMNI_RELATIONS | Complete) Tj
+0 -11 Td
+(event. |) Tj
+0 -11 Td
+(| Alumni Events | PATCH | `/api/alumni-events/{eventId}/cancel` | ADMIN, ALUMNI_RELATIONS | Cancel event.) Tj
+0 -11 Td
+(|) Tj
+0 -11 Td
+(| Alumni Events | PATCH | `/api/alumni-events/{eventId}/rsvp` | ADMIN, ALUMNI_RELATIONS, EMPLOYEE |) Tj
+0 -11 Td
+(Increment RSVP for published event. |) Tj
+0 -11 Td
+(| Alumni Events | DELETE | `/api/alumni-events/{eventId}` | ADMIN | Delete event. |) Tj
+0 -11 Td
+(| Alumni Communications | POST | `/api/alumni-communications` | ADMIN, ALUMNI_RELATIONS | Create) Tj
+0 -11 Td
+(communication. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications` | ADMIN, ALUMNI_RELATIONS | List) Tj
+0 -11 Td
+(communications. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications/{communicationId}` | ADMIN, ALUMNI_RELATIONS) Tj
+0 -11 Td
+(| Get communication. |) Tj
+0 -11 Td
+(| Alumni Communications | PUT | `/api/alumni-communications/{communicationId}` | ADMIN, ALUMNI_RELATIONS) Tj
+0 -11 Td
+(| Update draft/scheduled communication. |) Tj
+0 -11 Td
+(| Alumni Communications | PATCH | `/api/alumni-communications/{communicationId}/schedule` | ADMIN,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Schedule communication. |) Tj
+0 -11 Td
+(| Alumni Communications | PATCH | `/api/alumni-communications/{communicationId}/send` | ADMIN,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Send communication and notify alumni community. |) Tj
+0 -11 Td
+(| Alumni Communications | PATCH | `/api/alumni-communications/{communicationId}/cancel` | ADMIN,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Cancel communication. |) Tj
+0 -11 Td
+(| Alumni Communications | DELETE | `/api/alumni-communications/{communicationId}` | ADMIN | Delete) Tj
+0 -11 Td
+(communication. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications/status/{status}` | ADMIN, ALUMNI_RELATIONS |) Tj
+0 -11 Td
+(Filter status. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications/type/{type}` | ADMIN, ALUMNI_RELATIONS |) Tj
+0 -11 Td
+(Filter type. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications/channel/{channel}` | ADMIN, ALUMNI_RELATIONS) Tj
+0 -11 Td
+(| Filter channel. |) Tj
+0 -11 Td
+(| Alumni Communications | GET | `/api/alumni-communications/sent-by/{sentById}` | ADMIN, ALUMNI_RELATIONS) Tj
+0 -11 Td
+(| Filter sender. |) Tj
+0 -11 Td
+(| Rehire Eligibility | POST | `/api/rehire-eligibilities` | ADMIN, HRBP, TALENT_ACQUISITION | Create) Tj
+0 -11 Td
+(eligibility review. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities` | ADMIN, HRBP, TALENT_ACQUISITION | List) Tj
+0 -11 Td
+(eligibility records. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities/{eligibilityId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Get eligibility. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities/alumni/{alumniId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Eligibility by alumni. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities/eligible-for-rehire/{eligibleForRehire}` | ADMIN,) Tj
+0 -11 Td
+(HRBP, TALENT_ACQUISITION | Filter rehire flag. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities/status/{status}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Filter status. |) Tj
+0 -11 Td
+(| Rehire Eligibility | GET | `/api/rehire-eligibilities/reviewer/{reviewedById}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Filter reviewer. |) Tj
+0 -11 Td
+(| Rehire Eligibility | PUT | `/api/rehire-eligibilities/{eligibilityId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Update eligibility. |) Tj
+0 -11 Td
+(| Rehire Eligibility | PATCH | `/api/rehire-eligibilities/{eligibilityId}/mark-eligible` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Mark eligible and notify alumni. |) Tj
+0 -11 Td
+(| Rehire Eligibility | PATCH | `/api/rehire-eligibilities/{eligibilityId}/mark-ineligible` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Mark ineligible and notify alumni. |) Tj
+0 -11 Td
+(| Rehire Eligibility | PATCH | `/api/rehire-eligibilities/{eligibilityId}/under-review` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Mark under review and notify alumni. |) Tj
+0 -11 Td
+(| Rehire Eligibility | DELETE | `/api/rehire-eligibilities/{eligibilityId}` | ADMIN | Delete eligibility.) Tj
+0 -11 Td
+(|) Tj
+0 -11 Td
+(| Boomerang Applications | POST | `/api/boomerang-applications` | ADMIN, HRBP, TALENT_ACQUISITION |) Tj
+0 -11 Td
+(Create boomerang application for eligible alumni. |) Tj
+0 -11 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications` | ADMIN, HRBP, TALENT_ACQUISITION | List) Tj
+0 -11 Td
+(applications. |) Tj
+0 -11 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications/{applicationId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Get application. |) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 5500 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications/alumni/{alumniId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Applications by alumni. |) Tj
+0 -11 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications/recruiter/{recruiterId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Applications by recruiter. |) Tj
+0 -11 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications/job/{jobRequisitionId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Applications by job. |) Tj
+0 -11 Td
+(| Boomerang Applications | GET | `/api/boomerang-applications/status/{status}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Applications by status. |) Tj
+0 -11 Td
+(| Boomerang Applications | PUT | `/api/boomerang-applications/{applicationId}` | ADMIN, HRBP,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Update application. |) Tj
+0 -11 Td
+(| Boomerang Applications | PATCH | `/api/boomerang-applications/{applicationId}/status/{status}` | ADMIN,) Tj
+0 -11 Td
+(HRBP, TALENT_ACQUISITION | Update pipeline status and notify alumni. |) Tj
+0 -11 Td
+(| Boomerang Applications | DELETE | `/api/boomerang-applications/{applicationId}` | ADMIN | Delete) Tj
+0 -11 Td
+(application. |) Tj
+0 -11 Td
+(| Alumni Referrals | POST | `/api/alumni-referrals` | Staff or referral alumni owner | Create referral. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals` | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | List) Tj
+0 -11 Td
+(referrals. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals/{referralId}` | Staff or referral alumni owner | Get) Tj
+0 -11 Td
+(referral. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals/alumni/{alumniId}` | Staff or referral alumni owner |) Tj
+0 -11 Td
+(Referrals by alumni. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals/candidate/{candidateEmail}` | ADMIN,) Tj
+0 -11 Td
+(TALENT_ACQUISITION, ALUMNI_RELATIONS | Referrals by candidate. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals/job/{jobRequisitionId}` | ADMIN, TALENT_ACQUISITION,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Referrals by job. |) Tj
+0 -11 Td
+(| Alumni Referrals | GET | `/api/alumni-referrals/status/{status}` | ADMIN, TALENT_ACQUISITION,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Referrals by status. |) Tj
+0 -11 Td
+(| Alumni Referrals | PUT | `/api/alumni-referrals/{referralId}` | ADMIN, TALENT_ACQUISITION,) Tj
+0 -11 Td
+(ALUMNI_RELATIONS | Update referral. |) Tj
+0 -11 Td
+(| Alumni Referrals | PATCH | `/api/alumni-referrals/{referralId}/status/{status}` | ADMIN,) Tj
+0 -11 Td
+(TALENT_ACQUISITION, ALUMNI_RELATIONS | Update referral status and notify alumni. |) Tj
+0 -11 Td
+(| Alumni Referrals | DELETE | `/api/alumni-referrals/{referralId}` | ADMIN | Delete referral. |) Tj
+0 -11 Td
+(| Reports | POST | `/api/alumni-reports` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Create) Tj
+0 -11 Td
+(analytics report; calculates metric if value omitted. |) Tj
+0 -11 Td
+(| Reports | GET | `/api/alumni-reports` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | List) Tj
+0 -11 Td
+(reports. |) Tj
+0 -11 Td
+(| Reports | GET | `/api/alumni-reports/{reportId}` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION |) Tj
+0 -11 Td
+(Get report. |) Tj
+0 -11 Td
+(| Reports | GET | `/api/alumni-reports/scope/{scope}` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION) Tj
+0 -11 Td
+(| Reports by scope. |) Tj
+0 -11 Td
+(| Reports | GET | `/api/alumni-reports/metric/{metric}` | ADMIN, HRBP, ALUMNI_RELATIONS,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Reports by metric. |) Tj
+0 -11 Td
+(| Reports | DELETE | `/api/alumni-reports/{reportId}` | ADMIN | Delete report. |) Tj
+0 -11 Td
+(| Notifications | POST | `/api/notifications` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION |) Tj
+0 -11 Td
+(Create manual in-app notification. |) Tj
+0 -11 Td
+(| Notifications | GET | `/api/notifications` | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | List) Tj
+0 -11 Td
+(notifications. |) Tj
+0 -11 Td
+(| Notifications | GET | `/api/notifications/{notificationId}` | Staff or owner | Get notification. |) Tj
+0 -11 Td
+(| Notifications | GET | `/api/notifications/user/{userId}` | Staff or same user | Notifications by user.) Tj
+0 -11 Td
+(|) Tj
+0 -11 Td
+(| Notifications | GET | `/api/notifications/user/{userId}/unread` | Staff or same user | Unread) Tj
+0 -11 Td
+(notifications. |) Tj
+0 -11 Td
+(| Notifications | GET | `/api/notifications/category/{category}` | ADMIN, HRBP, ALUMNI_RELATIONS,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Filter category. |) Tj
+0 -11 Td
+(| Notifications | PUT | `/api/notifications/{notificationId}` | ADMIN, HRBP, ALUMNI_RELATIONS,) Tj
+0 -11 Td
+(TALENT_ACQUISITION | Update notification. |) Tj
+0 -11 Td
+(| Notifications | PATCH | `/api/notifications/{notificationId}/read` | Staff or owner | Mark read. |) Tj
+0 -11 Td
+(| Notifications | PATCH | `/api/notifications/{notificationId}/dismiss` | Staff or owner | Dismiss. |) Tj
+0 -11 Td
+(| Notifications | DELETE | `/api/notifications/{notificationId}` | ADMIN | Delete notification. |) Tj
+0 -11 Td
+(| Audit Logs | GET | `/api/audit-logs` | ADMIN | List audit logs. |) Tj
+0 -11 Td
+(| Audit Logs | GET | `/api/audit-logs/user/{userId}` | ADMIN | Audit logs by user. |) Tj
+0 -11 Td
+(| Audit Logs | GET | `/api/audit-logs/module/{module}` | ADMIN | Audit logs by module. |) Tj
+0 -11 Td
+(| Admin Config | POST | `/api/admin-configs` | ADMIN | Create config/template/rule. |) Tj
+0 -11 Td
+(| Admin Config | GET | `/api/admin-configs` | ADMIN | List configs. |) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 4077 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| Admin Config | GET | `/api/admin-configs/{configId}` | ADMIN | Get config. |) Tj
+0 -11 Td
+(| Admin Config | GET | `/api/admin-configs/type/{type}` | ADMIN | Configs by type. |) Tj
+0 -11 Td
+(| Admin Config | GET | `/api/admin-configs/active` | ADMIN | Active configs. |) Tj
+0 -11 Td
+(| Admin Config | PUT | `/api/admin-configs/{configId}` | ADMIN | Update config. |) Tj
+0 -11 Td
+(| Admin Config | DELETE | `/api/admin-configs/{configId}` | ADMIN | Delete config. |) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 6. Example Request Bodies) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### login) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "email": "admin@cognizant.com", "password": "Check@rolenow26" }) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### create_user) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "employeeId": "EMP1001", "name": "Departing Employee", "role": "EMPLOYEE", "email":) Tj
+0 -11 Td
+("departing.employee@cognizant.com", "phone": "9999999999", "password": "Check@rolenow26", "accountType":) Tj
+0 -11 Td
+("ACTIVE", "status": "ACTIVE" }) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### create_case) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "employeeId": 1, "departureType": "RESIGNATION", "lastWorkingDate": "2026-07-31", "hrbpOwnerId": 2 }) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### create_task) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "caseId": 1, "category": "IT", "taskDescription": "Revoke VPN access", "assignedToId": 3, "dueDate":) Tj
+0 -11 Td
+("2026-07-20" }) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### submit_survey) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "caseId": 1, "employeeId": 1, "managerSatisfactionScore": 4, "teamCultureScore": 4,) Tj
+0 -11 Td
+("careerGrowthScore": 3, "compensationScore": 3, "overallScore": 4, "openTextFeedback": "Good team, growth) Tj
+0 -11 Td
+(concern.", "anonymised": true }) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(### admin_config) Tj
+0 -11 Td
+(```json) Tj
+0 -11 Td
+({ "type": "OFFBOARDING_CHECKLIST_TEMPLATE", "name": "Default Enterprise Checklist", "configJson":) Tj
+0 -11 Td
+("{\\"tasks\\":[\\"Exit Survey\\",\\"Knowledge Handover\\",\\"IT Clearance\\"]}", "updatedById": 1, "active": true) Tj
+0 -11 Td
+(}) Tj
+0 -11 Td
+(```) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 7. Role Flow Test Plan) Tj
+0 -11 Td
+(| Test ID | Role | Flow | Steps | Expected Result |) Tj
+0 -11 Td
+(|---|---|---|---|---|) Tj
+0 -11 Td
+(| RF-001 | ADMIN | Role use-case flow | 1. Seed users and login as admin.<br>2. Create managed HRBP,) Tj
+0 -11 Td
+(IT_OPS, ALUMNI_RELATIONS, TALENT_ACQUISITION, and EMPLOYEE users if needed.<br>3. Create admin configs) Tj
+0 -11 Td
+(for checklist template, exit survey template, rehire policy, alumni portal setting, and alumni segment) Tj
+0 -11 Td
+(template.<br>4. Create/read/update/delete records across modules as superuser.<br>5. Review audit logs) Tj
+0 -11 Td
+(and notifications. | Allowed actions return 2xx; forbidden actions return 403; owner-only checks block) Tj
+0 -11 Td
+(unrelated records. |) Tj
+0 -11 Td
+(| RF-002 | HRBP | Role use-case flow | 1. Login as hrbp@cognizant.com.<br>2. Create offboarding case for) Tj
+0 -11 Td
+(an employee.<br>3. Verify default checklist tasks were generated.<br>4. Schedule exit interview and later) Tj
+0 -11 Td
+(complete it.<br>5. Review exit survey, knowledge handover, handover documents, and clearance.<br>6.) Tj
+0 -11 Td
+(Convert user to alumni and create alumni profile. | Allowed actions return 2xx; forbidden actions return) Tj
+0 -11 Td
+(403; owner-only checks block unrelated records. |) Tj
+0 -11 Td
+(| RF-003 | IT_OPS | Role use-case flow | 1. Login as itops@cognizant.com.<br>2. Fetch assigned) Tj
+0 -11 Td
+(offboarding tasks.<br>3. Complete IT/device/access revocation tasks.<br>4. Verify HRBP receives task) Tj
+0 -11 Td
+(completion notification.<br>5. Confirm IT_OPS cannot create users, delete cases, or access admin configs.) Tj
+0 -11 Td
+(| Allowed actions return 2xx; forbidden actions return 403; owner-only checks block unrelated records. |) Tj
+0 -11 Td
+(| RF-004 | ALUMNI_RELATIONS | Role use-case flow | 1. Login as alumnirelations@cognizant.com.<br>2.) Tj
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 6309 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(Review alumni profiles.<br>3. Create, publish, complete, and cancel alumni events.<br>4. Create and send) Tj
+0 -11 Td
+(alumni communications.<br>5. Verify event/communication notifications are created for community opt-in) Tj
+0 -11 Td
+(alumni. | Allowed actions return 2xx; forbidden actions return 403; owner-only checks block unrelated) Tj
+0 -11 Td
+(records. |) Tj
+0 -11 Td
+(| RF-005 | TALENT_ACQUISITION | Role use-case flow | 1. Login as talentacquisition@cognizant.com.<br>2.) Tj
+0 -11 Td
+(Review alumni profiles and rehire eligibility.<br>3. Create/advance boomerang application for eligible) Tj
+0 -11 Td
+(alumni.<br>4. Review and update alumni referrals.<br>5. Generate rehire/referral analytics reports. |) Tj
+0 -11 Td
+(Allowed actions return 2xx; forbidden actions return 403; owner-only checks block unrelated records. |) Tj
+0 -11 Td
+(| RF-006 | EMPLOYEE | Role use-case flow | 1. Login as employee@cognizant.com.<br>2. View own) Tj
+0 -11 Td
+(tasks/notifications/profile only.<br>3. Submit exit survey for own offboarding case.<br>4. Update own) Tj
+0 -11 Td
+(alumni profile after conversion.<br>5. Create referral only for own alumni profile.<br>6. Confirm) Tj
+0 -11 Td
+(employee cannot access admin configs, user management, full reports, or unrelated profiles/referrals. |) Tj
+0 -11 Td
+(Allowed actions return 2xx; forbidden actions return 403; owner-only checks block unrelated records. |) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 8. Endpoint Test Matrix) Tj
+0 -11 Td
+(| EP-001 | Public | Auth: POST /api/auth/register | Call `POST /api/auth/register` with valid token and) Tj
+0 -11 Td
+(payload for: Register a self-service employee account. Role is forced to EMPLOYEE. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Invalid body or credentials should return 400/401. |) Tj
+0 -11 Td
+(| EP-002 | Public | Auth: POST /api/auth/login | Call `POST /api/auth/login` with valid token and payload) Tj
+0 -11 Td
+(for: Authenticate and receive JWT token. | Success returns 2xx; negative test: Invalid body or) Tj
+0 -11 Td
+(credentials should return 400/401. |) Tj
+0 -11 Td
+(| EP-003 | Authenticated | Auth: GET /api/auth/me | Call `GET /api/auth/me` with valid token and payload) Tj
+0 -11 Td
+(for: Read current logged-in user profile. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-004 | ADMIN | Users: POST /api/users | Call `POST /api/users` with valid token and payload for:) Tj
+0 -11 Td
+(Create managed users with selected role. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-005 | ADMIN, HRBP | Users: GET /api/users | Call `GET /api/users` with valid token and payload for:) Tj
+0 -11 Td
+(List users. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-006 | ADMIN, HRBP | Users: GET /api/users/{userId} | Call `GET /api/users/{userId}` with valid token) Tj
+0 -11 Td
+(and payload for: Get user by id. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint) Tj
+0 -11 Td
+(is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-007 | ADMIN, HRBP | Users: GET /api/users/employee/{employeeId} | Call `GET) Tj
+0 -11 Td
+(/api/users/employee/{employeeId}` with valid token and payload for: Get user by employee id. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-008 | ADMIN, HRBP | Users: GET /api/users/role/{role} | Call `GET /api/users/role/{role}` with valid) Tj
+0 -11 Td
+(token and payload for: Filter users by role. | Success returns 2xx; negative test: Use EMPLOYEE token) Tj
+0 -11 Td
+(when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-009 | ADMIN, HRBP | Users: GET /api/users/status/{status} | Call `GET /api/users/status/{status}`) Tj
+0 -11 Td
+(with valid token and payload for: Filter users by status. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-010 | ADMIN | Users: PUT /api/users/{userId} | Call `PUT /api/users/{userId}` with valid token and) Tj
+0 -11 Td
+(payload for: Update user. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-011 | ADMIN, HRBP | Users: PATCH /api/users/{userId}/deactivate | Call `PATCH) Tj
+0 -11 Td
+(/api/users/{userId}/deactivate` with valid token and payload for: Deactivate user. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-012 | ADMIN, HRBP | Users: PATCH /api/users/{userId}/convert-to-alumni | Call `PATCH) Tj
+0 -11 Td
+(/api/users/{userId}/convert-to-alumni` with valid token and payload for: Convert active user to alumni) Tj
+0 -11 Td
+(account. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-013 | ADMIN | Users: DELETE /api/users/{userId} | Call `DELETE /api/users/{userId}` with valid token) Tj
+0 -11 Td
+(and payload for: Delete user. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-014 | ADMIN, HRBP | Offboarding Cases: POST /api/offboarding-cases | Call `POST /api/offboarding-) Tj
+0 -11 Td
+(cases` with valid token and payload for: Create offboarding case and auto-generate default checklist) Tj
+0 -11 Td
+(tasks. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect) Tj
+0 -11 Td
+(403. |) Tj
+0 -11 Td
+(| EP-015 | ADMIN, HRBP | Offboarding Cases: GET /api/offboarding-cases | Call `GET /api/offboarding-) Tj
+0 -11 Td
+(cases` with valid token and payload for: List all cases. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-016 | ADMIN, HRBP, EMPLOYEE | Offboarding Cases: GET /api/offboarding-cases/{caseId} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-cases/{caseId}` with valid token and payload for: Get case by id. | Success returns 2xx;) Tj
+ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 6971 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-017 | ADMIN, HRBP | Offboarding Cases: GET /api/offboarding-cases/employee/{employeeId} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-cases/employee/{employeeId}` with valid token and payload for: Cases by employee. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-018 | ADMIN, HRBP | Offboarding Cases: GET /api/offboarding-cases/hrbp/{hrbpOwnerId} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-cases/hrbp/{hrbpOwnerId}` with valid token and payload for: Cases by HRBP owner. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-019 | ADMIN, HRBP | Offboarding Cases: GET /api/offboarding-cases/status/{status} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-cases/status/{status}` with valid token and payload for: Cases by status. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-020 | ADMIN, HRBP | Offboarding Cases: PUT /api/offboarding-cases/{caseId} | Call `PUT) Tj
+0 -11 Td
+(/api/offboarding-cases/{caseId}` with valid token and payload for: Update case. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-021 | ADMIN, HRBP | Offboarding Cases: PATCH /api/offboarding-cases/{caseId}/status/{status} | Call) Tj
+0 -11 Td
+(`PATCH /api/offboarding-cases/{caseId}/status/{status}` with valid token and payload for: Update case) Tj
+0 -11 Td
+(status. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-022 | ADMIN | Offboarding Cases: DELETE /api/offboarding-cases/{caseId} | Call `DELETE) Tj
+0 -11 Td
+(/api/offboarding-cases/{caseId}` with valid token and payload for: Delete case. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-023 | ADMIN, HRBP | Offboarding Tasks: POST /api/offboarding-tasks | Call `POST /api/offboarding-) Tj
+0 -11 Td
+(tasks` with valid token and payload for: Create task with category. | Success returns 2xx; negative test:) Tj
+0 -11 Td
+(Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-024 | Staff or assigned user | Offboarding Tasks: GET /api/offboarding-tasks/{taskId} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-tasks/{taskId}` with valid token and payload for: Get task. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-025 | ADMIN, HRBP, IT_OPS | Offboarding Tasks: GET /api/offboarding-tasks/case/{caseId} | Call `GET) Tj
+0 -11 Td
+(/api/offboarding-tasks/case/{caseId}` with valid token and payload for: Tasks by case. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-026 | Staff or same user | Offboarding Tasks: GET /api/offboarding-tasks/assignee/{userId} | Call) Tj
+0 -11 Td
+(`GET /api/offboarding-tasks/assignee/{userId}` with valid token and payload for: Tasks by assignee. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-027 | ADMIN, HRBP, IT_OPS | Offboarding Tasks: PUT /api/offboarding-tasks/{taskId} | Call `PUT) Tj
+0 -11 Td
+(/api/offboarding-tasks/{taskId}` with valid token and payload for: Update task. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-028 | Staff or assigned user | Offboarding Tasks: PATCH /api/offboarding-tasks/{taskId}/complete |) Tj
+0 -11 Td
+(Call `PATCH /api/offboarding-tasks/{taskId}/complete` with valid token and payload for: Complete task. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-029 | ADMIN | Offboarding Tasks: DELETE /api/offboarding-tasks/{taskId} | Call `DELETE) Tj
+0 -11 Td
+(/api/offboarding-tasks/{taskId}` with valid token and payload for: Delete task. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-030 | ADMIN, HRBP | Clearance: POST /api/clearance-certificates | Call `POST /api/clearance-) Tj
+0 -11 Td
+(certificates` with valid token and payload for: Issue certificate; sets case COMPLETE or) Tj
+0 -11 Td
+(CLEARANCE_PENDING based on task state. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-031 | ADMIN, HRBP | Clearance: GET /api/clearance-certificates | Call `GET /api/clearance-) Tj
+0 -11 Td
+(certificates` with valid token and payload for: List certificates. | Success returns 2xx; negative test:) Tj
+0 -11 Td
+(Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-032 | ADMIN, HRBP | Clearance: GET /api/clearance-certificates/{certId} | Call `GET /api/clearance-) Tj
+0 -11 Td
+(certificates/{certId}` with valid token and payload for: Get certificate. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-033 | ADMIN, HRBP, EMPLOYEE | Clearance: GET /api/clearance-certificates/case/{caseId} | Call `GET) Tj
+0 -11 Td
+(/api/clearance-certificates/case/{caseId}` with valid token and payload for: Certificate by case. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-034 | ADMIN, HRBP | Clearance: GET /api/clearance-certificates/status/{status} | Call `GET) Tj
+0 -11 Td
+(/api/clearance-certificates/status/{status}` with valid token and payload for: Certificates by status. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-035 | ADMIN | Clearance: DELETE /api/clearance-certificates/{certId} | Call `DELETE /api/clearance-) Tj
+0 -11 Td
+(certificates/{certId}` with valid token and payload for: Delete certificate. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-036 | ADMIN, HRBP | Exit Interviews: POST /api/exit-interviews | Call `POST /api/exit-interviews`) Tj
+0 -11 Td
+(with valid token and payload for: Schedule interview. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-037 | ADMIN, HRBP | Exit Interviews: GET /api/exit-interviews | Call `GET /api/exit-interviews` with) Tj
+ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 20 0 R >>
+endobj
+20 0 obj
+<< /Length 6848 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(valid token and payload for: List interviews. | Success returns 2xx; negative test: Use EMPLOYEE token) Tj
+0 -11 Td
+(when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-038 | ADMIN, HRBP, EMPLOYEE | Exit Interviews: GET /api/exit-interviews/{interviewId} | Call `GET) Tj
+0 -11 Td
+(/api/exit-interviews/{interviewId}` with valid token and payload for: Get interview. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-039 | ADMIN, HRBP, EMPLOYEE | Exit Interviews: GET /api/exit-interviews/case/{caseId} | Call `GET) Tj
+0 -11 Td
+(/api/exit-interviews/case/{caseId}` with valid token and payload for: Interview by case. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-040 | ADMIN, HRBP | Exit Interviews: GET /api/exit-interviews/employee/{employeeId} | Call `GET) Tj
+0 -11 Td
+(/api/exit-interviews/employee/{employeeId}` with valid token and payload for: Interviews by employee. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-041 | ADMIN, HRBP | Exit Interviews: GET /api/exit-interviews/interviewer/{interviewerId} | Call) Tj
+0 -11 Td
+(`GET /api/exit-interviews/interviewer/{interviewerId}` with valid token and payload for: Interviews by) Tj
+0 -11 Td
+(interviewer. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-042 | ADMIN, HRBP | Exit Interviews: GET /api/exit-interviews/status/{status} | Call `GET /api/exit-) Tj
+0 -11 Td
+(interviews/status/{status}` with valid token and payload for: Interviews by status. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-043 | ADMIN, HRBP | Exit Interviews: PUT /api/exit-interviews/{interviewId} | Call `PUT /api/exit-) Tj
+0 -11 Td
+(interviews/{interviewId}` with valid token and payload for: Update interview. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-044 | ADMIN, HRBP | Exit Interviews: PATCH /api/exit-interviews/{interviewId}/complete | Call `PATCH) Tj
+0 -11 Td
+(/api/exit-interviews/{interviewId}/complete` with valid token and payload for: Complete interview with) Tj
+0 -11 Td
+(reason and feedback. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-045 | ADMIN | Exit Interviews: DELETE /api/exit-interviews/{interviewId} | Call `DELETE /api/exit-) Tj
+0 -11 Td
+(interviews/{interviewId}` with valid token and payload for: Delete interview. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-046 | ADMIN, HRBP, EMPLOYEE | Exit Surveys: POST /api/exit-surveys | Call `POST /api/exit-surveys`) Tj
+0 -11 Td
+(with valid token and payload for: Submit survey once per case. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-047 | ADMIN, HRBP | Exit Surveys: GET /api/exit-surveys | Call `GET /api/exit-surveys` with valid) Tj
+0 -11 Td
+(token and payload for: List surveys. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-048 | ADMIN, HRBP | Exit Surveys: GET /api/exit-surveys/{responseId} | Call `GET /api/exit-) Tj
+0 -11 Td
+(surveys/{responseId}` with valid token and payload for: Get survey. | Success returns 2xx; negative test:) Tj
+0 -11 Td
+(Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-049 | ADMIN, HRBP | Exit Surveys: GET /api/exit-surveys/case/{caseId} | Call `GET /api/exit-) Tj
+0 -11 Td
+(surveys/case/{caseId}` with valid token and payload for: Survey by case. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-050 | ADMIN, HRBP | Exit Surveys: GET /api/exit-surveys/employee/{employeeId} | Call `GET /api/exit-) Tj
+0 -11 Td
+(surveys/employee/{employeeId}` with valid token and payload for: Surveys by employee. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-051 | ADMIN, HRBP | Exit Surveys: GET /api/exit-surveys/anonymous | Call `GET /api/exit-) Tj
+0 -11 Td
+(surveys/anonymous` with valid token and payload for: Anonymous surveys. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-052 | ADMIN, HRBP | Exit Surveys: PUT /api/exit-surveys/{responseId} | Call `PUT /api/exit-) Tj
+0 -11 Td
+(surveys/{responseId}` with valid token and payload for: Update survey. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-053 | ADMIN | Exit Surveys: DELETE /api/exit-surveys/{responseId} | Call `DELETE /api/exit-) Tj
+0 -11 Td
+(surveys/{responseId}` with valid token and payload for: Delete survey. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-054 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: POST /api/knowledge-handovers | Call `POST) Tj
+0 -11 Td
+(/api/knowledge-handovers` with valid token and payload for: Create handover record. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-055 | ADMIN, HRBP | Knowledge Handover: GET /api/knowledge-handovers | Call `GET /api/knowledge-) Tj
+0 -11 Td
+(handovers` with valid token and payload for: List handovers. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-056 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: GET /api/knowledge-handovers/{handoverId} | Call) Tj
+0 -11 Td
+(`GET /api/knowledge-handovers/{handoverId}` with valid token and payload for: Get handover. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-057 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: GET /api/knowledge-handovers/case/{caseId} | Call) Tj
+0 -11 Td
+(`GET /api/knowledge-handovers/case/{caseId}` with valid token and payload for: Handover by case. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 22 0 R >>
+endobj
+22 0 obj
+<< /Length 6839 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| EP-058 | ADMIN, HRBP | Knowledge Handover: GET /api/knowledge-handovers/employee/{employeeId} | Call) Tj
+0 -11 Td
+(`GET /api/knowledge-handovers/employee/{employeeId}` with valid token and payload for: Handovers by) Tj
+0 -11 Td
+(employee. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-059 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: GET /api/knowledge-) Tj
+0 -11 Td
+(handovers/successor/{successorId} | Call `GET /api/knowledge-handovers/successor/{successorId}` with) Tj
+0 -11 Td
+(valid token and payload for: Handovers by successor. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-060 | ADMIN, HRBP | Knowledge Handover: GET /api/knowledge-handovers/status/{status} | Call `GET) Tj
+0 -11 Td
+(/api/knowledge-handovers/status/{status}` with valid token and payload for: Handovers by status. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-061 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: PUT /api/knowledge-handovers/{handoverId} | Call) Tj
+0 -11 Td
+(`PUT /api/knowledge-handovers/{handoverId}` with valid token and payload for: Update handover. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-062 | ADMIN, HRBP, EMPLOYEE | Knowledge Handover: PATCH /api/knowledge-) Tj
+0 -11 Td
+(handovers/{handoverId}/complete | Call `PATCH /api/knowledge-handovers/{handoverId}/complete` with valid) Tj
+0 -11 Td
+(token and payload for: Mark completed. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-063 | ADMIN, HRBP | Knowledge Handover: PATCH /api/knowledge-handovers/{handoverId}/manager-signoff) Tj
+0 -11 Td
+(| Call `PATCH /api/knowledge-handovers/{handoverId}/manager-signoff` with valid token and payload for:) Tj
+0 -11 Td
+(Manager signoff. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-064 | ADMIN | Knowledge Handover: DELETE /api/knowledge-handovers/{handoverId} | Call `DELETE) Tj
+0 -11 Td
+(/api/knowledge-handovers/{handoverId}` with valid token and payload for: Delete handover. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-065 | ADMIN, HRBP, EMPLOYEE | Handover Documents: POST /api/handover-documents | Call `POST) Tj
+0 -11 Td
+(/api/handover-documents` with valid token and payload for: Create document metadata with filePath. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-066 | ADMIN, HRBP, EMPLOYEE | Handover Documents: GET /api/handover-documents/{docId} | Call `GET) Tj
+0 -11 Td
+(/api/handover-documents/{docId}` with valid token and payload for: Get document. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-067 | ADMIN, HRBP, EMPLOYEE | Handover Documents: GET /api/handover-documents/handover/{handoverId}) Tj
+0 -11 Td
+(| Call `GET /api/handover-documents/handover/{handoverId}` with valid token and payload for: Documents by) Tj
+0 -11 Td
+(handover. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-068 | ADMIN, HRBP | Handover Documents: GET /api/handover-documents/type/{documentType} | Call `GET) Tj
+0 -11 Td
+(/api/handover-documents/type/{documentType}` with valid token and payload for: Documents by type. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-069 | ADMIN, HRBP | Handover Documents: GET /api/handover-documents/status/{status} | Call `GET) Tj
+0 -11 Td
+(/api/handover-documents/status/{status}` with valid token and payload for: Documents by status. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-070 | ADMIN, HRBP, EMPLOYEE | Handover Documents: PUT /api/handover-documents/{docId} | Call `PUT) Tj
+0 -11 Td
+(/api/handover-documents/{docId}` with valid token and payload for: Update document metadata. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-071 | ADMIN, HRBP, EMPLOYEE | Handover Documents: PATCH /api/handover-documents/{docId}/review |) Tj
+0 -11 Td
+(Call `PATCH /api/handover-documents/{docId}/review` with valid token and payload for: Mark reviewed by) Tj
+0 -11 Td
+(successor. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-072 | ADMIN | Handover Documents: DELETE /api/handover-documents/{docId} | Call `DELETE) Tj
+0 -11 Td
+(/api/handover-documents/{docId}` with valid token and payload for: Delete document. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-073 | ADMIN, HRBP | Alumni Profiles: POST /api/alumni-profiles | Call `POST /api/alumni-profiles`) Tj
+0 -11 Td
+(with valid token and payload for: Create alumni profile and convert user account to ALUMNI. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-074 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Alumni Profiles: GET /api/alumni-profiles) Tj
+0 -11 Td
+(| Call `GET /api/alumni-profiles` with valid token and payload for: List profiles. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-075 | Staff or profile owner | Alumni Profiles: GET /api/alumni-profiles/{alumniId} | Call `GET) Tj
+0 -11 Td
+(/api/alumni-profiles/{alumniId}` with valid token and payload for: Get profile. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-076 | Staff or same user | Alumni Profiles: GET /api/alumni-profiles/user/{userId} | Call `GET) Tj
+0 -11 Td
+(/api/alumni-profiles/user/{userId}` with valid token and payload for: Get profile by user. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-077 | Staff | Alumni Profiles: GET /api/alumni-profiles/former-employee/{formerEmployeeId} | Call) Tj
+ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 24 0 R >>
+endobj
+24 0 obj
+<< /Length 6844 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(`GET /api/alumni-profiles/former-employee/{formerEmployeeId}` with valid token and payload for: Get by) Tj
+0 -11 Td
+(former employee id. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-078 | ADMIN, HRBP, ALUMNI_RELATIONS | Alumni Profiles: GET /api/alumni-) Tj
+0 -11 Td
+(profiles/engagement/{engagementTier} | Call `GET /api/alumni-profiles/engagement/{engagementTier}` with) Tj
+0 -11 Td
+(valid token and payload for: Filter engagement tier. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-079 | ADMIN, HRBP, ALUMNI_RELATIONS | Alumni Profiles: GET /api/alumni-profiles/status/{status} |) Tj
+0 -11 Td
+(Call `GET /api/alumni-profiles/status/{status}` with valid token and payload for: Filter status. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-080 | ADMIN, HRBP, ALUMNI_RELATIONS | Alumni Profiles: GET /api/alumni-profiles/community-opt-in |) Tj
+0 -11 Td
+(Call `GET /api/alumni-profiles/community-opt-in` with valid token and payload for: Opt-in profiles. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-081 | Staff or profile owner | Alumni Profiles: PUT /api/alumni-profiles/{alumniId} | Call `PUT) Tj
+0 -11 Td
+(/api/alumni-profiles/{alumniId}` with valid token and payload for: Update profile. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-082 | ADMIN, HRBP, ALUMNI_RELATIONS | Alumni Profiles: PATCH /api/alumni-) Tj
+0 -11 Td
+(profiles/{alumniId}/deactivate | Call `PATCH /api/alumni-profiles/{alumniId}/deactivate` with valid token) Tj
+0 -11 Td
+(and payload for: Deactivate profile. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-083 | ADMIN | Alumni Profiles: DELETE /api/alumni-profiles/{alumniId} | Call `DELETE /api/alumni-) Tj
+0 -11 Td
+(profiles/{alumniId}` with valid token and payload for: Delete profile. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-084 | ADMIN, ALUMNI_RELATIONS | Alumni Events: POST /api/alumni-events | Call `POST /api/alumni-) Tj
+0 -11 Td
+(events` with valid token and payload for: Create event. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-085 | ADMIN, ALUMNI_RELATIONS, EMPLOYEE, TALENT_ACQUISITION | Alumni Events: GET /api/alumni-events) Tj
+0 -11 Td
+(| Call `GET /api/alumni-events` with valid token and payload for: List events. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-086 | ADMIN, ALUMNI_RELATIONS, EMPLOYEE, TALENT_ACQUISITION | Alumni Events: GET /api/alumni-) Tj
+0 -11 Td
+(events/{eventId} | Call `GET /api/alumni-events/{eventId}` with valid token and payload for: Get event. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-087 | ADMIN, ALUMNI_RELATIONS | Alumni Events: GET /api/alumni-events/type/{eventType} | Call `GET) Tj
+0 -11 Td
+(/api/alumni-events/type/{eventType}` with valid token and payload for: Filter type. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-088 | ADMIN, ALUMNI_RELATIONS | Alumni Events: GET /api/alumni-events/status/{status} | Call `GET) Tj
+0 -11 Td
+(/api/alumni-events/status/{status}` with valid token and payload for: Filter status. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-089 | ADMIN, ALUMNI_RELATIONS | Alumni Events: GET /api/alumni-events/cohort/{targetCohort} | Call) Tj
+0 -11 Td
+(`GET /api/alumni-events/cohort/{targetCohort}` with valid token and payload for: Filter cohort. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-090 | ADMIN, ALUMNI_RELATIONS | Alumni Events: PUT /api/alumni-events/{eventId} | Call `PUT) Tj
+0 -11 Td
+(/api/alumni-events/{eventId}` with valid token and payload for: Update event. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-091 | ADMIN, ALUMNI_RELATIONS | Alumni Events: PATCH /api/alumni-events/{eventId}/publish | Call) Tj
+0 -11 Td
+(`PATCH /api/alumni-events/{eventId}/publish` with valid token and payload for: Publish event and notify) Tj
+0 -11 Td
+(alumni. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-092 | ADMIN, ALUMNI_RELATIONS | Alumni Events: PATCH /api/alumni-events/{eventId}/complete | Call) Tj
+0 -11 Td
+(`PATCH /api/alumni-events/{eventId}/complete` with valid token and payload for: Complete event. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-093 | ADMIN, ALUMNI_RELATIONS | Alumni Events: PATCH /api/alumni-events/{eventId}/cancel | Call) Tj
+0 -11 Td
+(`PATCH /api/alumni-events/{eventId}/cancel` with valid token and payload for: Cancel event. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-094 | ADMIN, ALUMNI_RELATIONS, EMPLOYEE | Alumni Events: PATCH /api/alumni-events/{eventId}/rsvp |) Tj
+0 -11 Td
+(Call `PATCH /api/alumni-events/{eventId}/rsvp` with valid token and payload for: Increment RSVP for) Tj
+0 -11 Td
+(published event. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-095 | ADMIN | Alumni Events: DELETE /api/alumni-events/{eventId} | Call `DELETE /api/alumni-) Tj
+0 -11 Td
+(events/{eventId}` with valid token and payload for: Delete event. | Success returns 2xx; negative test:) Tj
+0 -11 Td
+(Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-096 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: POST /api/alumni-communications | Call `POST) Tj
+0 -11 Td
+(/api/alumni-communications` with valid token and payload for: Create communication. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 26 0 R >>
+endobj
+26 0 obj
+<< /Length 6503 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| EP-097 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-communications | Call `GET) Tj
+0 -11 Td
+(/api/alumni-communications` with valid token and payload for: List communications. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-098 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId} | Call `GET /api/alumni-communications/{communicationId}` with valid) Tj
+0 -11 Td
+(token and payload for: Get communication. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-099 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: PUT /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId} | Call `PUT /api/alumni-communications/{communicationId}` with valid) Tj
+0 -11 Td
+(token and payload for: Update draft/scheduled communication. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-100 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: PATCH /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId}/schedule | Call `PATCH /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId}/schedule` with valid token and payload for: Schedule communication. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-101 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: PATCH /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId}/send | Call `PATCH /api/alumni-communications/{communicationId}/send`) Tj
+0 -11 Td
+(with valid token and payload for: Send communication and notify alumni community. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-102 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: PATCH /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId}/cancel | Call `PATCH /api/alumni-) Tj
+0 -11 Td
+(communications/{communicationId}/cancel` with valid token and payload for: Cancel communication. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-103 | ADMIN | Alumni Communications: DELETE /api/alumni-communications/{communicationId} | Call) Tj
+0 -11 Td
+(`DELETE /api/alumni-communications/{communicationId}` with valid token and payload for: Delete) Tj
+0 -11 Td
+(communication. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-104 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-) Tj
+0 -11 Td
+(communications/status/{status} | Call `GET /api/alumni-communications/status/{status}` with valid token) Tj
+0 -11 Td
+(and payload for: Filter status. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-105 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-communications/type/{type} |) Tj
+0 -11 Td
+(Call `GET /api/alumni-communications/type/{type}` with valid token and payload for: Filter type. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-106 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-) Tj
+0 -11 Td
+(communications/channel/{channel} | Call `GET /api/alumni-communications/channel/{channel}` with valid) Tj
+0 -11 Td
+(token and payload for: Filter channel. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-107 | ADMIN, ALUMNI_RELATIONS | Alumni Communications: GET /api/alumni-communications/sent-) Tj
+0 -11 Td
+(by/{sentById} | Call `GET /api/alumni-communications/sent-by/{sentById}` with valid token and payload) Tj
+0 -11 Td
+(for: Filter sender. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-108 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: POST /api/rehire-eligibilities | Call) Tj
+0 -11 Td
+(`POST /api/rehire-eligibilities` with valid token and payload for: Create eligibility review. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-109 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-eligibilities | Call) Tj
+0 -11 Td
+(`GET /api/rehire-eligibilities` with valid token and payload for: List eligibility records. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-110 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId} | Call `GET /api/rehire-eligibilities/{eligibilityId}` with valid token and) Tj
+0 -11 Td
+(payload for: Get eligibility. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-111 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-) Tj
+0 -11 Td
+(eligibilities/alumni/{alumniId} | Call `GET /api/rehire-eligibilities/alumni/{alumniId}` with valid token) Tj
+0 -11 Td
+(and payload for: Eligibility by alumni. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-112 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-eligibilities/eligible-) Tj
+0 -11 Td
+(for-rehire/{eligibleForRehire} | Call `GET /api/rehire-eligibilities/eligible-for-) Tj
+0 -11 Td
+(rehire/{eligibleForRehire}` with valid token and payload for: Filter rehire flag. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-113 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-) Tj
+0 -11 Td
+(eligibilities/status/{status} | Call `GET /api/rehire-eligibilities/status/{status}` with valid token and) Tj
+0 -11 Td
+(payload for: Filter status. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 28 0 R >>
+endobj
+28 0 obj
+<< /Length 6413 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| EP-114 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: GET /api/rehire-) Tj
+0 -11 Td
+(eligibilities/reviewer/{reviewedById} | Call `GET /api/rehire-eligibilities/reviewer/{reviewedById}` with) Tj
+0 -11 Td
+(valid token and payload for: Filter reviewer. | Success returns 2xx; negative test: Use EMPLOYEE token) Tj
+0 -11 Td
+(when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-115 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: PUT /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId} | Call `PUT /api/rehire-eligibilities/{eligibilityId}` with valid token and) Tj
+0 -11 Td
+(payload for: Update eligibility. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint) Tj
+0 -11 Td
+(is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-116 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: PATCH /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId}/mark-eligible | Call `PATCH /api/rehire-eligibilities/{eligibilityId}/mark-) Tj
+0 -11 Td
+(eligible` with valid token and payload for: Mark eligible and notify alumni. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-117 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: PATCH /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId}/mark-ineligible | Call `PATCH /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId}/mark-ineligible` with valid token and payload for: Mark ineligible and) Tj
+0 -11 Td
+(notify alumni. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-118 | ADMIN, HRBP, TALENT_ACQUISITION | Rehire Eligibility: PATCH /api/rehire-) Tj
+0 -11 Td
+(eligibilities/{eligibilityId}/under-review | Call `PATCH /api/rehire-eligibilities/{eligibilityId}/under-) Tj
+0 -11 Td
+(review` with valid token and payload for: Mark under review and notify alumni. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-119 | ADMIN | Rehire Eligibility: DELETE /api/rehire-eligibilities/{eligibilityId} | Call `DELETE) Tj
+0 -11 Td
+(/api/rehire-eligibilities/{eligibilityId}` with valid token and payload for: Delete eligibility. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-120 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: POST /api/boomerang-applications |) Tj
+0 -11 Td
+(Call `POST /api/boomerang-applications` with valid token and payload for: Create boomerang application) Tj
+0 -11 Td
+(for eligible alumni. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-121 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-applications |) Tj
+0 -11 Td
+(Call `GET /api/boomerang-applications` with valid token and payload for: List applications. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-122 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-) Tj
+0 -11 Td
+(applications/{applicationId} | Call `GET /api/boomerang-applications/{applicationId}` with valid token) Tj
+0 -11 Td
+(and payload for: Get application. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint) Tj
+0 -11 Td
+(is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-123 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-) Tj
+0 -11 Td
+(applications/alumni/{alumniId} | Call `GET /api/boomerang-applications/alumni/{alumniId}` with valid) Tj
+0 -11 Td
+(token and payload for: Applications by alumni. | Success returns 2xx; negative test: Use EMPLOYEE token) Tj
+0 -11 Td
+(when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-124 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-) Tj
+0 -11 Td
+(applications/recruiter/{recruiterId} | Call `GET /api/boomerang-applications/recruiter/{recruiterId}`) Tj
+0 -11 Td
+(with valid token and payload for: Applications by recruiter. | Success returns 2xx; negative test: Use) Tj
+0 -11 Td
+(EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-125 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-) Tj
+0 -11 Td
+(applications/job/{jobRequisitionId} | Call `GET /api/boomerang-applications/job/{jobRequisitionId}` with) Tj
+0 -11 Td
+(valid token and payload for: Applications by job. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-126 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: GET /api/boomerang-) Tj
+0 -11 Td
+(applications/status/{status} | Call `GET /api/boomerang-applications/status/{status}` with valid token) Tj
+0 -11 Td
+(and payload for: Applications by status. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-127 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: PUT /api/boomerang-) Tj
+0 -11 Td
+(applications/{applicationId} | Call `PUT /api/boomerang-applications/{applicationId}` with valid token) Tj
+0 -11 Td
+(and payload for: Update application. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-128 | ADMIN, HRBP, TALENT_ACQUISITION | Boomerang Applications: PATCH /api/boomerang-) Tj
+0 -11 Td
+(applications/{applicationId}/status/{status} | Call `PATCH /api/boomerang-) Tj
+0 -11 Td
+(applications/{applicationId}/status/{status}` with valid token and payload for: Update pipeline status) Tj
+0 -11 Td
+(and notify alumni. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-129 | ADMIN | Boomerang Applications: DELETE /api/boomerang-applications/{applicationId} | Call) Tj
+0 -11 Td
+(`DELETE /api/boomerang-applications/{applicationId}` with valid token and payload for: Delete) Tj
+0 -11 Td
+(application. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 30 0 R >>
+endobj
+30 0 obj
+<< /Length 6538 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| EP-130 | Staff or referral alumni owner | Alumni Referrals: POST /api/alumni-referrals | Call `POST) Tj
+0 -11 Td
+(/api/alumni-referrals` with valid token and payload for: Create referral. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-131 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: GET /api/alumni-referrals |) Tj
+0 -11 Td
+(Call `GET /api/alumni-referrals` with valid token and payload for: List referrals. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-132 | Staff or referral alumni owner | Alumni Referrals: GET /api/alumni-referrals/{referralId} |) Tj
+0 -11 Td
+(Call `GET /api/alumni-referrals/{referralId}` with valid token and payload for: Get referral. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-133 | Staff or referral alumni owner | Alumni Referrals: GET /api/alumni-referrals/alumni/{alumniId}) Tj
+0 -11 Td
+(| Call `GET /api/alumni-referrals/alumni/{alumniId}` with valid token and payload for: Referrals by) Tj
+0 -11 Td
+(alumni. | Success returns 2xx; negative test: Use another employee token for unrelated record; expect) Tj
+0 -11 Td
+(403. |) Tj
+0 -11 Td
+(| EP-134 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: GET /api/alumni-) Tj
+0 -11 Td
+(referrals/candidate/{candidateEmail} | Call `GET /api/alumni-referrals/candidate/{candidateEmail}` with) Tj
+0 -11 Td
+(valid token and payload for: Referrals by candidate. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-135 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: GET /api/alumni-) Tj
+0 -11 Td
+(referrals/job/{jobRequisitionId} | Call `GET /api/alumni-referrals/job/{jobRequisitionId}` with valid) Tj
+0 -11 Td
+(token and payload for: Referrals by job. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-136 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: GET /api/alumni-) Tj
+0 -11 Td
+(referrals/status/{status} | Call `GET /api/alumni-referrals/status/{status}` with valid token and payload) Tj
+0 -11 Td
+(for: Referrals by status. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-137 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: PUT /api/alumni-) Tj
+0 -11 Td
+(referrals/{referralId} | Call `PUT /api/alumni-referrals/{referralId}` with valid token and payload for:) Tj
+0 -11 Td
+(Update referral. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-138 | ADMIN, TALENT_ACQUISITION, ALUMNI_RELATIONS | Alumni Referrals: PATCH /api/alumni-) Tj
+0 -11 Td
+(referrals/{referralId}/status/{status} | Call `PATCH /api/alumni-referrals/{referralId}/status/{status}`) Tj
+0 -11 Td
+(with valid token and payload for: Update referral status and notify alumni. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-139 | ADMIN | Alumni Referrals: DELETE /api/alumni-referrals/{referralId} | Call `DELETE) Tj
+0 -11 Td
+(/api/alumni-referrals/{referralId}` with valid token and payload for: Delete referral. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-140 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Reports: POST /api/alumni-reports | Call) Tj
+0 -11 Td
+(`POST /api/alumni-reports` with valid token and payload for: Create analytics report; calculates metric) Tj
+0 -11 Td
+(if value omitted. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-141 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Reports: GET /api/alumni-reports | Call) Tj
+0 -11 Td
+(`GET /api/alumni-reports` with valid token and payload for: List reports. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-142 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Reports: GET /api/alumni-) Tj
+0 -11 Td
+(reports/{reportId} | Call `GET /api/alumni-reports/{reportId}` with valid token and payload for: Get) Tj
+0 -11 Td
+(report. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only;) Tj
+0 -11 Td
+(expect 403. |) Tj
+0 -11 Td
+(| EP-143 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Reports: GET /api/alumni-) Tj
+0 -11 Td
+(reports/scope/{scope} | Call `GET /api/alumni-reports/scope/{scope}` with valid token and payload for:) Tj
+0 -11 Td
+(Reports by scope. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-) Tj
+0 -11 Td
+(only; expect 403. |) Tj
+0 -11 Td
+(| EP-144 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Reports: GET /api/alumni-) Tj
+0 -11 Td
+(reports/metric/{metric} | Call `GET /api/alumni-reports/metric/{metric}` with valid token and payload) Tj
+0 -11 Td
+(for: Reports by metric. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-145 | ADMIN | Reports: DELETE /api/alumni-reports/{reportId} | Call `DELETE /api/alumni-) Tj
+0 -11 Td
+(reports/{reportId}` with valid token and payload for: Delete report. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-146 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Notifications: POST /api/notifications |) Tj
+0 -11 Td
+(Call `POST /api/notifications` with valid token and payload for: Create manual in-app notification. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-147 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Notifications: GET /api/notifications |) Tj
+0 -11 Td
+(Call `GET /api/notifications` with valid token and payload for: List notifications. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+ET
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 32 0 R >>
+endobj
+32 0 obj
+<< /Length 6253 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(| EP-148 | Staff or owner | Notifications: GET /api/notifications/{notificationId} | Call `GET) Tj
+0 -11 Td
+(/api/notifications/{notificationId}` with valid token and payload for: Get notification. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-149 | Staff or same user | Notifications: GET /api/notifications/user/{userId} | Call `GET) Tj
+0 -11 Td
+(/api/notifications/user/{userId}` with valid token and payload for: Notifications by user. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-150 | Staff or same user | Notifications: GET /api/notifications/user/{userId}/unread | Call `GET) Tj
+0 -11 Td
+(/api/notifications/user/{userId}/unread` with valid token and payload for: Unread notifications. |) Tj
+0 -11 Td
+(Success returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-151 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Notifications: GET) Tj
+0 -11 Td
+(/api/notifications/category/{category} | Call `GET /api/notifications/category/{category}` with valid) Tj
+0 -11 Td
+(token and payload for: Filter category. | Success returns 2xx; negative test: Use EMPLOYEE token when) Tj
+0 -11 Td
+(endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-152 | ADMIN, HRBP, ALUMNI_RELATIONS, TALENT_ACQUISITION | Notifications: PUT) Tj
+0 -11 Td
+(/api/notifications/{notificationId} | Call `PUT /api/notifications/{notificationId}` with valid token and) Tj
+0 -11 Td
+(payload for: Update notification. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint) Tj
+0 -11 Td
+(is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-153 | Staff or owner | Notifications: PATCH /api/notifications/{notificationId}/read | Call `PATCH) Tj
+0 -11 Td
+(/api/notifications/{notificationId}/read` with valid token and payload for: Mark read. | Success returns) Tj
+0 -11 Td
+(2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-154 | Staff or owner | Notifications: PATCH /api/notifications/{notificationId}/dismiss | Call) Tj
+0 -11 Td
+(`PATCH /api/notifications/{notificationId}/dismiss` with valid token and payload for: Dismiss. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use another employee token for unrelated record; expect 403. |) Tj
+0 -11 Td
+(| EP-155 | ADMIN | Notifications: DELETE /api/notifications/{notificationId} | Call `DELETE) Tj
+0 -11 Td
+(/api/notifications/{notificationId}` with valid token and payload for: Delete notification. | Success) Tj
+0 -11 Td
+(returns 2xx; negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-156 | ADMIN | Audit Logs: GET /api/audit-logs | Call `GET /api/audit-logs` with valid token and) Tj
+0 -11 Td
+(payload for: List audit logs. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-157 | ADMIN | Audit Logs: GET /api/audit-logs/user/{userId} | Call `GET /api/audit-) Tj
+0 -11 Td
+(logs/user/{userId}` with valid token and payload for: Audit logs by user. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-158 | ADMIN | Audit Logs: GET /api/audit-logs/module/{module} | Call `GET /api/audit-) Tj
+0 -11 Td
+(logs/module/{module}` with valid token and payload for: Audit logs by module. | Success returns 2xx;) Tj
+0 -11 Td
+(negative test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-159 | ADMIN | Admin Config: POST /api/admin-configs | Call `POST /api/admin-configs` with valid) Tj
+0 -11 Td
+(token and payload for: Create config/template/rule. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-160 | ADMIN | Admin Config: GET /api/admin-configs | Call `GET /api/admin-configs` with valid token) Tj
+0 -11 Td
+(and payload for: List configs. | Success returns 2xx; negative test: Use EMPLOYEE token when endpoint is) Tj
+0 -11 Td
+(staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-161 | ADMIN | Admin Config: GET /api/admin-configs/{configId} | Call `GET /api/admin-) Tj
+0 -11 Td
+(configs/{configId}` with valid token and payload for: Get config. | Success returns 2xx; negative test:) Tj
+0 -11 Td
+(Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-162 | ADMIN | Admin Config: GET /api/admin-configs/type/{type} | Call `GET /api/admin-) Tj
+0 -11 Td
+(configs/type/{type}` with valid token and payload for: Configs by type. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-163 | ADMIN | Admin Config: GET /api/admin-configs/active | Call `GET /api/admin-configs/active`) Tj
+0 -11 Td
+(with valid token and payload for: Active configs. | Success returns 2xx; negative test: Use EMPLOYEE) Tj
+0 -11 Td
+(token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-164 | ADMIN | Admin Config: PUT /api/admin-configs/{configId} | Call `PUT /api/admin-) Tj
+0 -11 Td
+(configs/{configId}` with valid token and payload for: Update config. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+(| EP-165 | ADMIN | Admin Config: DELETE /api/admin-configs/{configId} | Call `DELETE /api/admin-) Tj
+0 -11 Td
+(configs/{configId}` with valid token and payload for: Delete config. | Success returns 2xx; negative) Tj
+0 -11 Td
+(test: Use EMPLOYEE token when endpoint is staff/admin-only; expect 403. |) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 9. Notification Integrity Tests) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(- Login creates a sign-in notification for the user.) Tj
+0 -11 Td
+(- Offboarding case creation notifies employee and HRBP.) Tj
+0 -11 Td
+(- Task creation notifies assignee; task completion notifies HRBP owner.) Tj
+0 -11 Td
+(- Exit interview schedule/complete notifies employee.) Tj
+0 -11 Td
+(- Alumni event publish notifies opted-in alumni.) Tj
+ET
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 34 0 R >>
+endobj
+34 0 obj
+<< /Length 2224 >>
+stream
+BT
+/F1 8 Tf
+42 750 Td
+(- Alumni communication send notifies opted-in alumni.) Tj
+0 -11 Td
+(- Rehire eligibility changes notify alumni.) Tj
+0 -11 Td
+(- Boomerang application changes notify alumni.) Tj
+0 -11 Td
+(- Referral create/update/status changes notify alumni.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 10. Audit Integrity Tests) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(- Auth register/login create audit logs.) Tj
+0 -11 Td
+(- Offboarding case create/update/status creates audit logs.) Tj
+0 -11 Td
+(- Exit interview schedule/update/complete creates audit logs.) Tj
+0 -11 Td
+(- Exit survey submit/update creates audit logs.) Tj
+0 -11 Td
+(- Knowledge handover create/update/complete/signoff creates audit logs.) Tj
+0 -11 Td
+(- Clearance certificate issue creates audit logs.) Tj
+0 -11 Td
+(- Admin config create/update/delete creates audit logs.) Tj
+0 -11 Td
+(- Talent pipeline actions create audit logs.) Tj
+0 -11 Td
+(- Verify with `GET /api/audit-logs` using ADMIN token.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 11. Backend Coverage Status) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(- Auth, RBAC, seeded roles: covered.) Tj
+0 -11 Td
+(- Offboarding cases/tasks/clearance: covered.) Tj
+0 -11 Td
+(- Exit interview/survey: covered.) Tj
+0 -11 Td
+(- Knowledge handover/doc metadata: covered.) Tj
+0 -11 Td
+(- Alumni profiles/events/communications: covered.) Tj
+0 -11 Td
+(- Rehire eligibility/boomerang/referrals: covered.) Tj
+0 -11 Td
+(- Reports/basic analytics: covered.) Tj
+0 -11 Td
+(- Notifications for major in-app events: covered.) Tj
+0 -11 Td
+(- Audit logs: covered.) Tj
+0 -11 Td
+(- Admin configuration templates/rules/settings: covered.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(## 12. Remaining Technical Notes) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(- Maven test execution is currently blocked on this machine because `mvnw.cmd` cannot find `powershell`.) Tj
+0 -11 Td
+(- Java 21 is configured in `pom.xml`; local `javac` detected in this shell is Java 8, so compilation) Tj
+0 -11 Td
+(requires a Java 21 environment.) Tj
+0 -11 Td
+(- The backend still stores handover documents as `filePath` metadata, not multipart file storage.) Tj
+0 -11 Td
+(- Flyway is enabled, but migration scripts are not yet present.) Tj
+0 -11 Td
+(- No frontend is included in this repository.) Tj
+0 -11 Td
+() Tj
+ET
+endstream
+endobj
+xref
+0 35
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000218 00000 n 
+0000000393 00000 n 
+0000003770 00000 n 
+0000003945 00000 n 
+0000009745 00000 n 
+0000009920 00000 n 
+0000015161 00000 n 
+0000015337 00000 n 
+0000020580 00000 n 
+0000020757 00000 n 
+0000026310 00000 n 
+0000026487 00000 n 
+0000030617 00000 n 
+0000030794 00000 n 
+0000037156 00000 n 
+0000037333 00000 n 
+0000044357 00000 n 
+0000044534 00000 n 
+0000051435 00000 n 
+0000051612 00000 n 
+0000058504 00000 n 
+0000058681 00000 n 
+0000065578 00000 n 
+0000065755 00000 n 
+0000072311 00000 n 
+0000072488 00000 n 
+0000078954 00000 n 
+0000079131 00000 n 
+0000085722 00000 n 
+0000085899 00000 n 
+0000092205 00000 n 
+0000092382 00000 n 
+trailer
+<< /Size 35 /Root 1 0 R >>
+startxref
+94659
+%%EOF

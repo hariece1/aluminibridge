@@ -21,7 +21,7 @@ public class AlumniReferralController {
 
     private final AlumniReferralService referralService;
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'TALENT_ACQUISITION', 'ALUMNI_RELATIONS', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessAlumniReferrals(#request.alumniId, authentication)")
     @PostMapping
     public ResponseEntity<AlumniReferralResponse> createReferral(
             @Valid @RequestBody CreateAlumniReferralRequest request
@@ -37,7 +37,7 @@ public class AlumniReferralController {
         return ResponseEntity.ok(referralService.getAllReferrals());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'TALENT_ACQUISITION', 'ALUMNI_RELATIONS', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessReferral(#referralId, authentication)")
     @GetMapping("/{referralId}")
     public ResponseEntity<AlumniReferralResponse> getReferralById(
             @PathVariable Long referralId
@@ -45,7 +45,7 @@ public class AlumniReferralController {
         return ResponseEntity.ok(referralService.getReferralById(referralId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'TALENT_ACQUISITION', 'ALUMNI_RELATIONS', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessAlumniReferrals(#alumniId, authentication)")
     @GetMapping("/alumni/{alumniId}")
     public ResponseEntity<List<AlumniReferralResponse>> getReferralsByAlumni(
             @PathVariable Long alumniId

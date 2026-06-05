@@ -1,5 +1,7 @@
 package com.aluminibackend.api.module.notification.service;
 
+import com.aluminibackend.api.module.alumniprofile.entity.AlumniProfile;
+import com.aluminibackend.api.module.alumniprofile.repository.AlumniProfileRepository;
 import com.aluminibackend.api.module.notification.dto.request.CreateNotificationRequest;
 import com.aluminibackend.api.module.notification.dto.request.UpdateNotificationRequest;
 import com.aluminibackend.api.module.notification.dto.response.NotificationResponse;
@@ -23,6 +25,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final AlumniProfileRepository alumniProfileRepository;
     private final NotificationMapper mapper;
 
     @Override
@@ -51,6 +54,21 @@ public class NotificationServiceImpl implements NotificationService {
                 .build();
 
         return mapper.toResponse(notificationRepository.save(notification));
+    }
+
+    @Override
+    public void createNotificationsForAlumniCommunity(
+            String message,
+            NotificationCategory category
+    ) {
+        alumniProfileRepository.findByCommunityOptInIs(true)
+                .stream()
+                .map(AlumniProfile::getUser)
+                .forEach(user -> createSystemNotification(
+                        user.getUserId(),
+                        message,
+                        category
+                ));
     }
 
     @Override

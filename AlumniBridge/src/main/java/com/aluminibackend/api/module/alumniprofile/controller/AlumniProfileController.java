@@ -38,7 +38,7 @@ public class AlumniProfileController {
         return ResponseEntity.ok(profileService.getAllProfiles());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'ALUMNI_RELATIONS', 'TALENT_ACQUISITION', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessAlumniProfile(#alumniId, authentication)")
     @GetMapping("/{alumniId}")
     public ResponseEntity<AlumniProfileResponse> getProfileById(
             @PathVariable Long alumniId
@@ -46,7 +46,7 @@ public class AlumniProfileController {
         return ResponseEntity.ok(profileService.getProfileById(alumniId));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'ALUMNI_RELATIONS', 'TALENT_ACQUISITION', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessUser(#userId, authentication)")
     @GetMapping("/user/{userId}")
     public ResponseEntity<AlumniProfileResponse> getProfileByUser(
             @PathVariable Long userId
@@ -84,7 +84,7 @@ public class AlumniProfileController {
         return ResponseEntity.ok(profileService.getCommunityOptInProfiles());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'HRBP', 'ALUMNI_RELATIONS', 'EMPLOYEE')")
+    @PreAuthorize("@securityAccessService.canAccessAlumniProfile(#alumniId, authentication)")
     @PutMapping("/{alumniId}")
     public ResponseEntity<AlumniProfileResponse> updateProfile(
             @PathVariable Long alumniId,

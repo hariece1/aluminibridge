@@ -18,6 +18,11 @@ public interface NotificationService {
             NotificationCategory category
     );
 
+    void createNotificationsForAlumniCommunity(
+            String message,
+            NotificationCategory category
+    );
+
     NotificationResponse getNotificationById(Long notificationId);
 
     List<NotificationResponse> getAllNotifications();
